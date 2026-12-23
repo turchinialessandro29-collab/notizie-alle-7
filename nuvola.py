@@ -88,6 +88,11 @@ class Voce:
 VARIANTI = {"scienza": "mondo", "eventi": "mare", "cinema": "eventi", "calcio": "sport"}   # se due storie hanno lo stesso tema
 
 
+def bestia(emoji, i):
+    """L'animale della storia: quello dell'emoji se c'è, altrimenti uno sempre diverso."""
+    return stili.EMOJI_ANIMALI.get(emoji) or stili.ANIMALI[(stili.oggi.get("seme", 0) + i * 3) % len(stili.ANIMALI)]
+
+
 def copione(scelte, gancio, domanda, cfg, zona, voce):
     z = cfg["zone"][zona]; scene = []
 
@@ -103,7 +108,7 @@ def copione(scelte, gancio, domanda, cfg, zona, voce):
         disegni.append(VARIANTI.get(k, k) if k in disegni else k)
     scena([gancio], .05, .25, tipo="apertura", disegni=[k for k, x in zip(disegni, scelte) if not x["storia"].seria][::-1])
     for i, x in enumerate(scelte):
-        scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], serio=x["storia"].seria, tag=x["tag"], emoji=x["emoji"], numero=len(scelte) - i)
+        scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], animale=bestia(x["emoji"], i), serio=x["storia"].seria, tag=x["tag"], emoji=x["emoji"], numero=len(scelte) - i)
     scena([domanda], .2, 1.1, tipo="chiusura", profilo=cfg["profilo_social"], emojis=[x["emoji"] for x in scelte if x["emoji"]])
     return scene
 
@@ -195,7 +200,7 @@ def crea_curiosita(cfg, storico, uscita, adesso=None, scarica=A.scarica_json):
             for t in testi: inizi.append(parole[min(i, len(parole) - 1)][1]); i += len(t.split())
             scene.append(dict(k, zona="curiosita", canale=cfg["canale_extra"], parole=parole, frasi=inizi, audio=[(a, anticipo)] if a is not None else [], durata=anticipo + d + coda))
         scena([gancio], .05, .25, tipo="apertura", disegni=disegni[::-1])
-        for i, x in enumerate(fatti): scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], tag=x["tag"], emoji=x["emoji"], numero=len(fatti) - i)
+        for i, x in enumerate(fatti): scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], animale=bestia(x["emoji"], i), tag=x["tag"], emoji=x["emoji"], numero=len(fatti) - i)
         scena([domanda], .2, 1.1, tipo="chiusura", profilo=cfg["profilo_social"], emojis=[x["emoji"] for x in fatti[-3:]])
         salva("curiosita", scene, cfg, uscita, tmp)
     st[g] = [x["chiave"] for x in fatti]; storico["curiosita"] = dict(sorted(st.items())[-120:])
@@ -205,12 +210,12 @@ def crea_curiosita(cfg, storico, uscita, adesso=None, scarica=A.scarica_json):
 
 def crea_intervista(cfg, storico, uscita, adesso=None):
     adesso = adesso or datetime.now(timezone.utc); oggi = adesso.astimezone(); st = storico.setdefault("intervista", {}); g = f"{oggi:%Y-%m-%d}"
-    log("=== Intervista a Ugo"); titolo, battute, domanda, tema, nuova = A.intervista(cfg, oggi, usati_prima(st, g), log)
+    log("=== Intervista a un'IA"); aspetto("intervista", oggi); titolo, battute, domanda, tema, nuova = A.intervista(cfg, oggi, usati_prima(st, g), log)
     log(f"TITOLO: {titolo} ({'nuova' if nuova else 'di riserva'})")
     for c, t, s in battute: log(f"  {c}: {t}{' *' if s else ''}")
-    aspetto("intervista", oggi)
+    nome, _, forma, voce_ia, tono = stili.oggi["ia"]; donna = stili.oggi["persona"]["donna"]; log(f"In studio: {'intervistatrice' if donna else 'intervistatore'} e {nome} ({forma})")
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "u").mkdir(); io, ugo = Voce(cfg, tmp), Voce({**cfg, "voce": cfg["voce"] and cfg["voce_ugo"], "tono": "+18Hz"}, Path(tmp) / "u")
+        (Path(tmp) / "u").mkdir(); io, ugo = Voce({**cfg, "voce": cfg["voce"] and (cfg["voce_donna"] if donna else cfg["voce"])}, tmp), Voce({**cfg, "voce": cfg["voce"] and voce_ia, "tono": tono}, Path(tmp) / "u")
         t, audio, parole, turni, stacchi = .35, [], [], [], []
         for c, testo, stacco in battute:
             a, p, d = (ugo if c == "U" else io)(testo)
@@ -222,8 +227,8 @@ def crea_intervista(cfg, storico, uscita, adesso=None):
         a, p, d = io(domanda); scene.append(dict(tipo="chiusura", zona="intervista", canale="", parole=[(w, x + .2) for w, x in p], frasi=[], audio=[(a, .2)] if a is not None else [], durata=d + 1.3, profilo=cfg["profilo_social"], emojis=["🤖", "🎤", "😂"]))
         salva("intervista", scene, cfg, uscita, tmp, "0.9")
     st[g] = [tema]; storico["intervista"] = dict(sorted(st.items())[-45:])
-    post = "\n".join([f"Intervista a Ugo, l'intelligenza artificiale più sicura di sé del mondo 🤖🎤", "", f"Oggi: {titolo}", "", f"{domanda} 💬", "", "#ia #comicita #intervista #ridere #perte", "", "Ugo è un personaggio inventato. Testi e voci realizzati con l'IA."])
-    return dict(dati_base(oggi, adesso), post=post, nuove=int(nuova), storie=[dict(testo=" ".join(("Intervistatore: " if c == "I" else "Ugo: ") + t for c, t, _ in battute), articoli=[])])
+    post = "\n".join([f"Intervista a {nome}, l'intelligenza artificiale più sicura di sé del mondo 🤖🎤", "", f"Oggi: {titolo}", "", f"{domanda} 💬", "", "#ia #comicita #intervista #ridere #perte", "", f"{nome} è un personaggio inventato. Testi e voci realizzati con l'IA."])
+    return dict(dati_base(oggi, adesso), post=post, nuove=int(nuova), storie=[dict(testo=" ".join(("Intervistatore: " if c == "I" else nome + ": ") + t for c, t, _ in battute), articoli=[])])
 
 
 def recupera(zona, uscita):

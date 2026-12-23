@@ -146,7 +146,7 @@
   "modello_ia": "gemma3:12b",
   "fonti_nel_testo": true,
   "canale_extra": "MA DAI CHE STORIA!",
-  "voce_ugo": "it-IT-GiuseppeMultilingualNeural",
   "video_curiosita": true,
-  "video_intervista": true
+  "video_intervista": true,
+  "voce_donna": "en-US-EmmaMultilingualNeural"
 }

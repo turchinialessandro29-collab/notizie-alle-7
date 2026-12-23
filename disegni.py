@@ -161,15 +161,22 @@ def sport(c, t):
     rett(c, 0, 760, W, 180, CORALLO)
     for i in range(8):
         rett(c, (i * 190 - t * 420) % 1520 - 200, 806, 100, 10, BIANCO)
-    for k, (x, maglia) in enumerate(((330, SOLE), (560, MARE), (790, BIANCO))):   # corridori
+    R = Random(stili.oggi.get("seme", 1)); quanti = R.choice([2, 3, 3, 4]); maglie = R.sample([SOLE, MARE, BIANCO, "#5B3FA0", "#3FC1B0", "#E2527F"], quanti)
+    for k, maglia in enumerate(maglie):   # corridori, ogni giorno diversi
+        x = 540 + (k - (quanti - 1) / 2) * (230 if quanti < 4 else 185); pelle, ombra = R.choice(stili.PELLI); pelo = R.choice(stili.CAPELLI); testa = R.choice(["corti", "coda", "fascia", "cappello", "ricci"])
         f = t * 9 + k * 1.3; y = 620 - 14 * abs(math.sin(f)); c.set_line_cap(1); c.set_line_join(1)
-        for s, tinta in ((-1, "#B86B45"), (1, "#D98A5E")):
+        for s, tinta in ((-1, ombra), (1, pelle)):
             col(c, tinta); c.set_line_width(27); a = math.sin(f) * s
             c.move_to(x, y + 80); c.line_to(x + 48 * a + 14, y + 138); c.line_to(x + 78 * a - 24 * (a < 0), y + 196 - 34 * max(0, -a)); c.stroke()
             c.set_line_width(20); c.move_to(x + 8, y - 12); c.line_to(x - 42 * a, y + 34); c.line_to(x - 42 * a + 36, y + 20); c.stroke()
-        col(c, INK); c.set_line_width(56); c.move_to(x, y + 62); c.line_to(x, y + 80); c.stroke()
-        col(c, maglia); c.set_line_width(60); c.move_to(x + 8, y); c.line_to(x, y + 52); c.stroke()
-        cerchio(c, x + 20, y - 72, 33, "#D98A5E"); col(c, INK); c.arc(x + 18, y - 76, 34, math.pi, 0); c.fill()
+        col(c, INK); c.set_line_width(56); c.move_to(x, y + 62); c.line_to(x, y + 80); c.stroke(); col(c, maglia); c.set_line_width(60); c.move_to(x + 8, y); c.line_to(x, y + 52); c.stroke()
+        if testa == "coda": col(c, pelo); c.set_line_width(20); c.move_to(x - 8, y - 84); c.curve_to(x - 50, y - 90, x - 62, y - 60, x - 70 - 8 * math.sin(f), y - 40); c.stroke()
+        cerchio(c, x + 20, y - 72, 33, pelle)
+        if testa == "ricci":
+            for j in range(7): cerchio(c, x + 18 + 34 * math.cos(math.pi + j * .5), y - 80 + 32 * math.sin(math.pi + j * .5), 15, pelo)
+        else: col(c, pelo); c.arc(x + 18, y - 76, 34, math.pi, 0); c.fill()
+        if testa == "fascia": rett(c, x - 15, y - 88, 67, 12, CORALLO)
+        if testa == "cappello": col(c, maglia); c.arc(x + 18, y - 82, 35, math.pi, 0); c.fill(); rett(c, x + 40, y - 90, 38, 10, maglia)
 
 
 def strada(c, t):
@@ -372,7 +379,7 @@ def scienza(c, t):
     cerchio(c, 0, -60, 52, INK); cerchio(c, 0, -60, 38, "#7CC7C4"); cerchio(c, -12, -73, 11, BIANCO); c.restore()
 
 
-def animali(c, t):
+def gatto(c, t):
     rett(c, 0, 0, W, ORIZ + 40, SOLE); cerchio(c, 540, 600, 430, "#FFD061"); y = 6 * math.sin(t * 3); k = "#E8743B"
     c.set_line_cap(1); col(c, k); c.set_line_width(62); c.move_to(760, 860); c.curve_to(960, 840, 940, 640, 860 + 40 * math.sin(t * 3), 560); c.stroke()
     c.save(); c.translate(540, 960); c.scale(1, 1.1); cerchio(c, 0, 0, 265, k); c.restore()
@@ -388,6 +395,90 @@ def animali(c, t):
         for d1 in (-16, 12, 40): c.move_to(540 + s * 135, 640 + y + d1 * .4); c.line_to(540 + s * 290, 625 + y + d1 * 1.2); c.stroke()
         c.set_line_width(10); c.arc(540 + s * 29, 650 + y, 29, 0, math.pi); c.stroke()
     col(c, "#C4364A"); c.move_to(512, 618 + y); c.line_to(568, 618 + y); c.line_to(540, 650 + y); c.close_path(); c.fill()
+
+
+def occhi(c, x, y, dist, r, t, iride=INK):
+    ch = .08 if (t % 2.6) < .14 else 1; sg = r * .24 * math.sin(t * 1.3)
+    for s in (-1, 1): c.save(); c.translate(x + s * dist, y); c.scale(1, ch); cerchio(c, 0, 0, r, BIANCO); cerchio(c, sg, 0, r * .6, iride); cerchio(c, sg + r * .2, -r * .22, r * .2, BIANCO); c.restore()
+
+
+def ovale(c, x, y, rx, ry, k, rot=0):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(rx, ry); c.new_path(); c.arc(0, 0, 1, 0, 7); c.restore(); col(c, k); c.fill()
+
+
+def fondo_animale(c, sfondo, alone):
+    rett(c, 0, 0, W, ORIZ + 40, sfondo); cerchio(c, 540, 600, 430, alone)
+
+
+def cane(c, t):
+    fondo_animale(c, "#8FD0CB", "#A6DEDA"); y = 7 * math.sin(t * 3); k, m = "#C98A4B", "#8A5226"
+    ovale(c, 540, 960, 250, 280, k); ovale(c, 540, 1000, 130, 200, BIANCO); ovale(c, 540, 560 + y, 215, 225, k)
+    for s in (-1, 1): ovale(c, 540 + s * 235, 560 + y, 72, 175, m, s * (-.28 + .1 * math.sin(t * 5)))
+    ovale(c, 540, 650 + y, 128, 105, BIANCO); ovale(c, 440, 520 + y, 78, 88, m); occhi(c, 540, 520 + y, 92, 46, t); ovale(c, 540, 602 + y, 44, 32, INK)
+    l = 62 + 16 * math.sin(t * 9); ovale(c, 540, 700 + y + l * .5, 36, l, "#F0523A"); col(c, INK); c.set_line_width(10); c.set_line_cap(1); c.arc(540 - 34, 665 + y, 34, 0, math.pi); c.stroke(); c.arc(540 + 34, 665 + y, 34, 0, math.pi); c.stroke()
+
+
+def pinguino(c, t):
+    fondo_animale(c, "#A9D8F0", "#C4E6F7"); rett(c, 0, 800, W, 160, BIANCO); r = .06 * math.sin(t * 4); c.save(); c.translate(540, 880); c.rotate(r); c.translate(-540, -880)
+    for s in (-1, 1): ovale(c, 540 + s * 262, 640, 48, 165, "#22355C", s * (-.35 - .25 * math.sin(t * 8))); ovale(c, 540 + s * 85, 880, 82, 32, "#F59E2E")
+    ovale(c, 540, 580, 245, 330, "#22355C"); ovale(c, 540, 670, 178, 235, BIANCO)
+    for s in (-1, 1): ovale(c, 540 + s * 78, 450, 92, 98, BIANCO); ovale(c, 540 + s * 150, 540, 34, 22, "#FF9FB0")
+    occhi(c, 540, 440, 78, 42, t); col(c, "#F59E2E"); c.move_to(478, 500); c.line_to(602, 500); c.line_to(540, 575 + 8 * math.sin(t * 7)); c.close_path(); c.fill(); c.restore()
+
+
+def gufo(c, t):
+    fondo_animale(c, "#2B2F66", "#3A3F80")
+    for i in range(20): cerchio(c, (i * 173) % W, 120 + (i * 97) % 420, 3 + 2 * math.sin(t * 2 + i), BIANCO)
+    cerchio(c, 880, 260, 80, SOLE); y = 5 * math.sin(t * 2.4); rett(c, 0, 850, W, 34, "#7B4A2E")
+    for s in (-1, 1):
+        col(c, "#8A5A34"); c.move_to(540 + s * 215, 480 + y); c.line_to(540 + s * 215, 285 + y); c.line_to(540 + s * 70, 390 + y); c.close_path(); c.fill()
+    ovale(c, 540, 610 + y, 250, 270, "#A87043"); ovale(c, 540, 700 + y, 160, 165, "#E8C79A")
+    for j in range(3):
+        for i in range(-2 + j % 2, 3): ovale(c, 540 + i * 56 - (j % 2) * 28, 660 + j * 46 + y, 17, 13, "#A87043")
+    for s in (-1, 1): ovale(c, 540 + s * 238, 650 + y, 60, 170, "#8A5A34", s * (-.12 - .12 * abs(math.sin(t * 3)))); cerchio(c, 540 + s * 100, 480 + y, 108, "#E8C79A")
+    occhi(c, 540, 480 + y, 100, 78, t); col(c, "#F59E2E"); c.move_to(505, 540 + y); c.line_to(575, 540 + y); c.line_to(540, 612 + y); c.close_path(); c.fill()
+
+
+def polpo(c, t):
+    fondo_animale(c, "#12808F", "#1A93A2"); k = "#E2527F"
+    for i in range(12): f = (t * .25 + i / 12) % 1; cerchio(c, (i * 211) % W + 14 * math.sin(t * 3 + i), 900 - 850 * f, 8 + i % 4 * 5, "#7CC7C4", .8)
+    c.set_line_cap(1)
+    for i in range(8):
+        s = i - 3.5; col(c, k); c.set_line_width(66); X = 540 + s * 60; q = 42 * math.sin(t * 3 + i); c.move_to(X, 640); c.curve_to(X + s * 34, 760, X + s * 60 + q, 800, X + s * 74 + q, 930); c.stroke()
+        for j in range(3): cerchio(c, X + s * (28 + 17 * j) + q * j / 3, 730 + j * 58, 12, "#F7A9C2")
+    ovale(c, 540, 480 + 8 * math.sin(t * 2), 245, 265, k); ovale(c, 450, 350, 50, 34, "#F28FA6", -.6); occhi(c, 540, 510, 92, 62, t); col(c, INK); c.set_line_width(12); c.arc(540, 595, 46, .3, math.pi - .3); c.stroke()
+    for s in (-1, 1): ovale(c, 540 + s * 165, 595, 34, 20, "#F0523A")
+
+
+def orso(c, t):
+    fondo_animale(c, "#7FB77E", "#98C897"); y = 6 * math.sin(t * 2.6); k = "#7B4A2E"
+    for s in (-1, 1): cerchio(c, 540 + s * 180, 385 + y, 84, k); cerchio(c, 540 + s * 180, 385 + y, 46, "#C98A5B")
+    ovale(c, 540, 980, 300, 300, k); ovale(c, 540, 1000, 180, 200, "#C98A5B"); ovale(c, 540, 560 + y, 245, 225, k); ovale(c, 540, 650 + y, 118, 92, "#E8C79A"); ovale(c, 540, 608 + y, 46, 32, INK); occhi(c, 540, 510 + y, 95, 40, t)
+    col(c, INK); c.set_line_width(10); c.set_line_cap(1); c.move_to(540, 640 + y); c.line_to(540, 672 + y); c.stroke(); c.arc(540, 660 + y, 38, .3, math.pi - .3); c.stroke(); z = 30 * math.sin(t * 6); ovale(c, 810, 700 + z, 66, 100, k, -.5)
+
+
+def rana(c, t):
+    fondo_animale(c, "#F6B65A", "#F9C97F"); k = "#4FA35A"; q = abs(math.sin(t * 2.5)); y = -34 * q; ovale(c, 540, 905, 420, 56, "#2F7D4F")
+    for s in (-1, 1): ovale(c, 540 + s * 235, 800 + y, 120, 78, k, s * .5); ovale(c, 540 + s * 190, 890, 95, 28, k); cerchio(c, 540 + s * 130, 430 + y, 96, k)
+    ovale(c, 540, 650 + y, 290, 235, k); ovale(c, 540, 760 + y, 185, 125, "#CDE8A8"); occhi(c, 540, 425 + y, 130, 66, t); col(c, INK); c.set_line_width(14); c.set_line_cap(1); c.arc(540, 560 + y, 150, .35, math.pi - .35); c.stroke()
+    for s in (-1, 1): ovale(c, 540 + s * 215, 640 + y, 36, 22, "#F28FA6"); cerchio(c, 540 + s * 24, 560 + y, 8, INK)
+
+
+def coniglio(c, t):
+    fondo_animale(c, "#C9B6F2", "#D9CBF7"); y = 6 * math.sin(t * 3); k = "#FFF3E4"
+    for s in (-1, 1): r = s * (.14 + .07 * math.sin(t * 3.4)); ovale(c, 540 + s * 98, 270 + y, 60, 195, k, r); ovale(c, 540 + s * 98, 280 + y, 31, 150, "#F7A9C2", r)
+    ovale(c, 540, 980, 250, 280, k); ovale(c, 540, 600 + y, 215, 200, k); occhi(c, 540, 565 + y, 88, 44, t); ovale(c, 540, 640 + y, 30, 21, "#E2527F")
+    for s in (-1, 1): ovale(c, 540 + s * 42, 685 + y, 54, 40, "#FFFFFF"); ovale(c, 540 + s * 150, 660 + y, 34, 20, "#F7A9C2")
+    rett(c, 512, 712 + y, 26, 48, BIANCO); rett(c, 542, 712 + y, 26, 48, BIANCO); col(c, INK); c.set_line_width(6)
+    for s in (-1, 1):
+        for j in (-12, 14): c.move_to(540 + s * 95, 688 + y + j * .4); c.line_to(540 + s * 250, 676 + y + j * 1.8); c.stroke()
+
+
+BESTIE = dict(gatto=gatto, cane=cane, pinguino=pinguino, gufo=gufo, polpo=polpo, orso=orso, rana=rana, coniglio=coniglio)
+
+
+def animali(c, t):
+    BESTIE[stili.oggi.get("animale", "gatto")](c, t)
 
 
 def musica_(c, t):

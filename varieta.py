@@ -2,6 +2,7 @@
 import html, json, random, re, urllib.parse, urllib.request
 from pathlib import Path
 import scrittore as S
+import stili
 from notizie import piatto, MAI
 
 QUI = Path(__file__).resolve().parent
@@ -165,12 +166,12 @@ Ugo e la lavatrice; Ugo e l'aspirapolvere robot geloso; Ugo va a pesca; Ugo fa i
 Ugo al karaoke; Ugo fa shopping; Ugo e l'orto; Ugo in palestra con la nonna; Ugo fa il fotografo; Ugo va in discoteca; Ugo prepara la tombola; Ugo fa i buoni propositi; Ugo regala regali sbagliati; Ugo mago; Ugo al museo; Ugo e il caffè"""
 MANIE = """prende tutto alla lettera; è permaloso con il tostapane; si inventa le cose con enorme sicurezza; si crede bellissimo; ha paura dell'acqua; vuole sempre lo sconto; è geloso della calcolatrice; fa il romantico; si lamenta come un anziano;
 confonde i numeri; dà consigli pessimi; pensa di essere umano; ha fretta; è pigrissimo; si vanta di cose inutili; ha una mamma lavatrice molto apprensiva"""
-NOMI_OK = set("ugo rimini riccione romagna italia san marino natale capodanno pasqua ferragosto befana europa adriatico internet wifi sole luna terra milano roma bologna napoli torino venezia marte whatsapp".split())
+NOMI_OK = set("ugo gina tino ada pippo olga birillo zelda rimini riccione romagna italia san marino natale capodanno pasqua ferragosto befana europa adriatico internet wifi sole luna terra milano roma bologna napoli torino venezia marte whatsapp".split())
 SCHEMA_I = {"type": "object", "required": ["titolo", "battute", "domanda"], "properties": {"titolo": {"type": "string"}, "domanda": {"type": "string"}, "battute": {
     "type": "array", "minItems": 10, "maxItems": 14, "items": {"type": "object", "required": ["chi", "testo", "fa_ridere"], "properties": {
         "chi": {"type": "string", "enum": ["I", "U"]}, "testo": {"type": "string"}, "fa_ridere": {"type": "boolean"}}}}}}
 PROMPT_I = """Sei un autore comico italiano. Scrivi un'intervista ESILARANTE e completamente inventata a UGO, un'intelligenza artificiale un po' scarsa ma sicurissima di sé. È per un video verticale di un minuto, per ragazzi e adulti.
-TEMA DI OGGI: {tema}. MANIA DI UGO: {mania}.
+TEMA DI OGGI: {tema}. MANIA DI UGO: {mania}. {genere}
 Come si fa ridere:
 - L'intervistatore (I) è serio e fa domande normali e corte. Ugo (U) risponde con una logica assurda ma coerente.
 - La sorpresa sta nelle ULTIME parole della risposta. Risposte corte: massimo 14 parole.
@@ -209,6 +210,7 @@ def problema(b, esempi):
 
 
 def intervista(cfg, oggi, usati, log):
+    nome, donna = stili.oggi.get("ia", stili.CAST[0])[:2]; cambia = lambda t: re.sub(r"\bUgo\b", nome, re.sub(r"\bUGO\b", nome.upper(), t))
     """(titolo, battute [(chi, testo, stacco)], domanda, tema, generata)"""
     esempi = leggi_esempi(); caso = random.Random(); temi = [t.strip() for t in TEMI.replace("\n", " ").split(";")]; liberi = [t for t in temi if t not in usati] or temi
     m = S.avvia_ia(cfg["modello_ia"], log) if cfg["intelligenza_artificiale"] else None
@@ -216,14 +218,16 @@ def intervista(cfg, oggi, usati, log):
         tema, mania = caso.choice(liberi), caso.choice([x.strip() for x in MANIE.replace("\n", " ").split(";")]); due = caso.sample(esempi, 2)
         testo = "\n\n".join(f"ESEMPIO: {e['titolo']}\n" + "\n".join(f"{c}: {t}{' (fa_ridere)' if s else ''}" for c, t, s in e["battute"]) for e in due)
         try:
-            log(f"La IA scrive l'intervista: {tema}, {mania}"); r = S.chiedi(m, PROMPT_I.format(tema=tema, mania=mania, esempi=testo), 0, schema=SCHEMA_I, quanti=1100, calore=.95)
+            log(f"La IA scrive l'intervista: {cambia(tema)}, {mania}"); r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, mania=mania, genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=1100, calore=.95)
             b = [(x["chi"], S.pulito(x["testo"]), x["fa_ridere"] and x["chi"] == "U") for x in r["battute"]]
             while b and b[-1][0] != "U": b.pop()
             err = problema(b, esempi)
             if err: log(f"  scartata: {err}"); continue
             b[-1] = (b[-1][0], b[-1][1], True); d = S.pulito(r["domanda"]); t = S.pulito(r["titolo"]).strip(".!?")
-            return (t if 3 < len(t) <= 34 else tema, b, d if "?" in d and len(d) < 80 else "Gli daresti il tuo numero?", tema, True)
+            return (t if 3 < len(t) <= 34 else cambia(tema), b, d if "?" in d and len(d) < 80 else "Gli daresti il tuo numero?", tema, True)
         except Exception as e:
             log(f"  risposta non valida ({type(e).__name__}: {str(e)[:100]})")
     e = next((x for x in esempi if x["titolo"] not in usati), caso.choice(esempi))
-    return e["titolo"], e["battute"], e["domanda"], e["titolo"], False
+    if donna:                                     # gli esempi sono scritti al maschile
+        stili.oggi["ia"] = stili.CAST[0]; nome = "Ugo"
+    return cambia(e["titolo"]), [(c, cambia(t), s) for c, t, s in e["battute"]], e["domanda"], e["titolo"], False

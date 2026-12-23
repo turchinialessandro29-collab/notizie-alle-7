@@ -223,6 +223,7 @@ def camera(c, S, t, disegno, base=1.33):
     elif m == "scatto": z *= 1.05 + (.16 if k % 2 == 0 else 0); td = int(t * 8) / 8; dx = 7 * math.sin(int(t * 8) * 2.1); dy = -5 * abs(math.cos(int(t * 8) * 1.7))       # passo uno, come l'animazione a scatti
     elif m == "molleggio": q = math.exp(-u * 5) * math.cos(u * 22); sy = 1 + .11 * q; z *= 1.09 - .05 * q
     elif not serio: z *= 1.14; dx = 78 * segno * min(1, u / 2.5) - 39 * segno
+    if disegno == "animali": stili.oggi["animale"] = S.get("animale") or stili.oggi.get("animale", "gatto")
     mirror = -1 if stili.oggi.get("specchio") and disegno != "economia" else 1
 
     def disegna(p):
@@ -261,39 +262,113 @@ def scena_chiusura(c, S, t):
 
 
 def persona(c, x, y, bocca, parla, t):
-    """L'intervistatore: giacca corallo, cartoncino e microfono."""
-    c.set_line_cap(1); c.set_line_join(1); b = 7 * abs(math.sin(t * 9)) if parla else 2 * math.sin(t * 2); y -= b
-    col(c, CORALLO); c.move_to(x - 175, 1190); c.curve_to(x - 170, y + 175, x - 90, y + 160, x, y + 155); c.curve_to(x + 90, y + 160, x + 170, y + 175, x + 175, 1190); c.close_path(); c.fill()
-    col(c, BIANCO); c.move_to(x - 48, y + 158); c.line_to(x + 48, y + 158); c.line_to(x, y + 290); c.close_path(); c.fill()
-    col(c, INK); c.move_to(x - 13, y + 172); c.line_to(x + 13, y + 172); c.line_to(x + 20, y + 270); c.line_to(x, y + 292); c.line_to(x - 20, y + 270); c.close_path(); c.fill()
-    rett(c, x - 36, y + 90, 72, 80, "#C97F55"); c.save(); c.translate(x, y); c.scale(1, 1.12); cerchio(c, 0, 0, 118, "#DE9A6C"); c.restore()
-    for s in (-1, 1): cerchio(c, x + s * 116, y + 10, 24, "#DE9A6C")
-    col(c, "#4A2F24"); c.move_to(x - 122, y - 10); c.curve_to(x - 150, y - 170, x + 20, y - 200, x + 80, y - 140); c.curve_to(x + 150, y - 130, x + 130, y - 40, x + 121, y - 8); c.curve_to(x + 90, y - 70, x + 20, y - 60, x - 30, y - 82); c.curve_to(x - 70, y - 90, x - 110, y - 60, x - 122, y - 10); c.fill()
+    """Chi intervista: ogni giorno una persona diversa."""
+    A = stili.oggi.get("persona") or dict(donna=False, pelle=stili.PELLI[0], capelli=stili.CAPELLI[0], taglio=0, giacca=CORALLO, collo="cravatta", occhiali="", extra=""); pelle, ombra = A["pelle"]; pelo, tg, dn = A["capelli"], A["taglio"], A["donna"]
+    c.set_line_cap(1); c.set_line_join(1); y -= 7 * abs(math.sin(t * 9)) if parla else 2 * math.sin(t * 2)
+    if dn and tg in (0, 1):                                  # capelli lunghi dietro
+        col(c, pelo); L = 250 if tg == 0 else 120; c.move_to(x - 128, y - 30); c.curve_to(x - 180, y + L * .5, x - 150, y + L, x - 95, y + L); c.line_to(x + 95, y + L); c.curve_to(x + 150, y + L, x + 180, y + L * .5, x + 128, y - 30); c.close_path(); c.fill()
+    if dn and tg == 2: cerchio(c, x, y - 178, 62, pelo)
+    col(c, A["giacca"]); c.move_to(x - 175, 1190); c.curve_to(x - 170, y + 175, x - 90, y + 160, x, y + 155); c.curve_to(x + 90, y + 160, x + 170, y + 175, x + 175, 1190); c.close_path(); c.fill()
+    if A["collo"] in ("cravatta", "papillon"):
+        col(c, BIANCO); c.move_to(x - 48, y + 158); c.line_to(x + 48, y + 158); c.line_to(x, y + 290); c.close_path(); c.fill(); col(c, INK)
+        if A["collo"] == "cravatta": c.move_to(x - 13, y + 172); c.line_to(x + 13, y + 172); c.line_to(x + 20, y + 270); c.line_to(x, y + 292); c.line_to(x - 20, y + 270); c.close_path(); c.fill()
+    elif A["collo"] == "bretelle":
+        for s in (-1, 1): rett(c, x + s * 78 - 11, y + 172, 22, 400, INK)
+    elif A["collo"] == "maglia":
+        for i in range(4): rett(c, x - 150, y + 235 + i * 62, 300, 22, BIANCO)
+    rett(c, x - 36, y + 90, 72, 80, ombra)
+    if A["collo"] == "papillon":
+        for s in (-1, 1): col(c, SOLE); c.move_to(x, y + 178); c.line_to(x + s * 58, y + 148); c.line_to(x + s * 58, y + 210); c.close_path(); c.fill()
+        cerchio(c, x, y + 179, 13, INK)
+    if A["collo"] == "collana":
+        for i in range(-4, 5): cerchio(c, x + i * 15, y + 196 - abs(i) * abs(i) * 2.2, 10, BIANCO)
+    c.save(); c.translate(x, y); c.scale(1, 1.12); cerchio(c, 0, 0, 118, pelle); c.restore()
+    for s in (-1, 1): cerchio(c, x + s * 116, y + 10, 24, pelle)
+    if A["extra"] == "orecchini":
+        for s in (-1, 1): cerchio(c, x + s * 120, y + 52 + 4 * math.sin(t * 6), 15, SOLE)
+    if A["extra"] == "barba": col(c, pelo); c.move_to(x - 116, y + 20); c.curve_to(x - 110, y + 175, x + 110, y + 175, x + 116, y + 20); c.curve_to(x + 80, y + 45, x + 60, y + 36, x + 6, y + 40); c.curve_to(x - 60, y + 36, x - 80, y + 45, x - 116, y + 20); c.fill()
+    # frangia o taglio
+    if tg == 0: col(c, pelo); c.move_to(x - 122, y - 10); c.curve_to(x - 150, y - 170, x + 20, y - 200, x + 80, y - 140); c.curve_to(x + 150, y - 130, x + 130, y - 40, x + 121, y - 8); c.curve_to(x + 90, y - 70, x + 20, y - 60, x - 30, y - 82); c.curve_to(x - 70, y - 90, x - 110, y - 60, x - 122, y - 10); c.fill()
+    elif tg == 1 or tg == 2: col(c, pelo); c.move_to(x - 124, y); c.curve_to(x - 150, y - 190, x + 150, y - 190, x + 124, y); c.curve_to(x + 112, y - 62, x + 60, y - 74, x, y - 74); c.curve_to(x - 60, y - 74, x - 112, y - 62, x - 124, y); c.fill()
+    else:
+        for i in range(11): a = math.pi * (1 + i / 10); cerchio(c, x + 112 * math.cos(a), y - 34 + 100 * math.sin(a), 42, pelo)
+    if A["extra"] == "cappello": col(c, A["giacca"]); c.arc(x, y - 76, 118, math.pi, 0); c.close_path(); c.fill(); rett(c, x - 20, y - 92, 190, 24, INK); cerchio(c, x, y - 192, 16, SOLE)
     ch = .1 if t % 3.1 < .13 else 1
     for s in (-1, 1):
-        c.save(); c.translate(x + s * 44 + 8, y - 2); c.scale(1, ch); cerchio(c, 0, 0, 24, BIANCO); cerchio(c, 7, 0, 13, INK); c.restore()
-        col(c, "#4A2F24"); c.set_line_width(10); r = -10 if parla else 0; c.move_to(x + s * 44 - 20, y - 42 + r); c.line_to(x + s * 44 + 28, y - 46 + r + s * 5); c.stroke()
-    col(c, "#C97F55"); c.set_line_width(9); c.move_to(x + 10, y + 10); c.line_to(x + 22, y + 34); c.line_to(x + 6, y + 36); c.stroke()
-    col(c, "#7A2B22"); c.save(); c.translate(x + 6, y + 68); c.scale(1, .16 + .8 * bocca); cerchio(c, 0, 0, 34, "#7A2B22"); c.restore()
+        if A["occhiali"] != "sole": c.save(); c.translate(x + s * 44 + 8, y - 2); c.scale(1, ch); cerchio(c, 0, 0, 24, BIANCO); cerchio(c, 7, 0, 13, INK); c.restore()
+        if dn and A["occhiali"] != "sole": col(c, INK); c.set_line_width(6); c.move_to(x + 8 + s * 62, y - 16); c.line_to(x + 8 + s * 78, y - 27); c.stroke()
+        col(c, pelo if pelo != "#D9D4CC" else "#8F8A83"); c.set_line_width(10); r = -10 if parla else 0; c.move_to(x + s * 44 - 20, y - 42 + r); c.line_to(x + s * 44 + 28, y - 46 + r + s * 5); c.stroke()
+    if A["occhiali"]:
+        for s in (-1, 1):
+            X, Y = x + s * 47 + 8, y - 2; col(c, INK); c.set_line_width(8)
+            if A["occhiali"] == "tondi": c.new_path(); c.arc(X, Y, 37, 0, 7); c.stroke()
+            elif A["occhiali"] == "quadri": c.rectangle(X - 37, Y - 28, 74, 56); c.stroke()
+            else: rett(c, X - 42, Y - 24, 84, 48, INK); rett(c, X - 30, Y - 16, 22, 8, BIANCO)
+        col(c, INK); c.move_to(x - 2, y - 6); c.line_to(x + 18, y - 6); c.stroke()
+    col(c, ombra); c.set_line_width(9); c.move_to(x + 10, y + 12); c.line_to(x + 22, y + 34); c.line_to(x + 6, y + 36); c.stroke()
+    if A["extra"] == "baffi":
+        for s in (-1, 1): col(c, pelo); c.move_to(x + 6, y + 44); c.curve_to(x + 6 + s * 30, y + 34, x + 6 + s * 62, y + 44, x + 6 + s * 74, y + 28); c.curve_to(x + 6 + s * 66, y + 72, x + 6 + s * 20, y + 66, x + 6, y + 54); c.close_path(); c.fill()
+    c.save(); c.translate(x + 6, y + 74); c.scale(1, .16 + .75 * bocca); cerchio(c, 0, 0, 33, "#C4364A" if dn else "#7A2B22"); c.restore()
+
+
+def muso(c, w, bocca, parla, ride, t, k="#5FE0CE"):
+    """Faccia luminosa su schermo largo w, centrata in 0,0."""
+    q = w / 276; ch = .1 if t % 2.7 < .13 else 1; col(c, k); c.set_line_cap(1); c.set_line_width(15 * q)
+    for s in (-1, 1):
+        if ride: c.move_to((s * 62 - 30) * q, -26 * q); c.line_to(s * 62 * q, -60 * q); c.line_to((s * 62 + 30) * q, -26 * q); c.stroke()
+        else: c.save(); c.translate(s * 62 * q, -42 * q); c.scale(1, ch); rett(c, -21 * q, -32 * q, 42 * q, 64 * q, k); c.restore()
+    if ride and not parla: col(c, k); c.set_line_width(13 * q); c.arc(0, 22 * q, 46 * q, .25, math.pi - .25); c.stroke()
+    else:
+        for i in range(-4, 5): h = (7 + 62 * bocca * abs(math.cos(i * 1.3 + t * 21))) * q; rett(c, (i * 20 - 7) * q, 48 * q - h / 2, 14 * q, h, k)
 
 
 def robottino(c, x, y, bocca, parla, ride, t):
-    """Ugo: un computer di fascia media con molta autostima."""
-    c.set_line_cap(1); c.set_line_join(1); y -= 12 * abs(math.sin(t * 9)) if parla else 4 * math.sin(t * 2.3); r = .05 * math.sin(t * 8) if ride else .02 * math.sin(t * 2)
-    col(c, "#3FC1B0"); c.move_to(x - 150, 1190); c.line_to(x - 130, y + 190); c.line_to(x + 130, y + 190); c.line_to(x + 150, 1190); c.close_path(); c.fill()
-    rett(c, x - 78, y + 235, 156, 96, "#2B9C8E")
-    for i in range(3): cerchio(c, x - 46 + i * 46, y + 283, 15, [CORALLO, SOLE, BIANCO][i] if int(t * 4) % 3 == i or parla else "#1F7A6F")
-    rett(c, x - 30, y + 140, 60, 60, "#8FA3B8"); c.save(); c.translate(x, y); c.rotate(r)
-    col(c, "#8FA3B8"); c.set_line_width(12); c.move_to(0, -140); c.curve_to(6, -170, -8, -190, 14 * math.sin(t * 5), -215); c.stroke(); cerchio(c, 14 * math.sin(t * 5), -222, 22, CORALLO if parla or ride else SOLE)
-    for s in (-1, 1): rett(c, s * 172 - 20, -40, 40, 90, "#8FA3B8")
-    rett(c, -165, -145, 330, 292, "#C9D6E2"); rett(c, -165, 122, 330, 25, "#A9BACA"); rett(c, -138, -118, 276, 222, INK)
-    k = "#5FE0CE"; ch = .1 if t % 2.7 < .13 else 1; col(c, k); c.set_line_width(15)
-    for s in (-1, 1):
-        if ride: c.move_to(s * 62 - 30, -26); c.line_to(s * 62, -60); c.line_to(s * 62 + 30, -26); c.stroke()
-        else: c.save(); c.translate(s * 62, -42); c.scale(1, ch); rett(c, -21, -32, 42, 64, k); c.restore()
-    if ride and not parla: col(c, k); c.set_line_width(13); c.arc(0, 22, 46, .25, math.pi - .25); c.stroke()
-    else:
-        for i in range(-4, 5): h = 7 + 62 * bocca * abs(math.cos(i * 1.3 + t * 21)); rett(c, i * 20 - 7, 48 - h / 2, 14, h, k)
+    """L'IA intervistata: ogni giorno un elettrodomestico diverso con molta autostima."""
+    forma = stili.oggi.get("ia", stili.CAST[0])[2]; c.set_line_cap(1); c.set_line_join(1); y -= 12 * abs(math.sin(t * 9)) if parla else 4 * math.sin(t * 2.3); r = .05 * math.sin(t * 8) if ride else .02 * math.sin(t * 2)
+    spia = CORALLO if parla or ride else SOLE; G, S1 = "#C9D6E2", "#8FA3B8"
+    if forma in ("monitor", "latta", "sfera"):
+        col(c, "#3FC1B0"); c.move_to(x - 150, 1190); c.line_to(x - 130, y + 190); c.line_to(x + 130, y + 190); c.line_to(x + 150, 1190); c.close_path(); c.fill(); rett(c, x - 78, y + 235, 156, 96, "#2B9C8E")
+        for i in range(3): cerchio(c, x - 46 + i * 46, y + 283, 15, [CORALLO, SOLE, BIANCO][i] if int(t * 4) % 3 == i or parla else "#1F7A6F")
+        rett(c, x - 30, y + 130, 60, 70, S1)
+    c.save(); c.translate(x, y); c.rotate(r)
+    if forma == "monitor":
+        col(c, S1); c.set_line_width(12); c.move_to(0, -140); c.curve_to(6, -170, -8, -190, 14 * math.sin(t * 5), -215); c.stroke(); cerchio(c, 14 * math.sin(t * 5), -222, 22, spia)
+        for s in (-1, 1): rett(c, s * 172 - 20, -40, 40, 90, S1)
+        rett(c, -165, -145, 330, 292, G); rett(c, -165, 122, 330, 25, "#A9BACA"); rett(c, -138, -118, 276, 222, INK); muso(c, 276, bocca, parla, ride, t)
+    elif forma == "lavatrice":
+        rett(c, -178, -190, 356, 700, BIANCO); rett(c, -178, -190, 356, 84, G)
+        for i in range(3): cerchio(c, 60 + i * 42, -148, 14, [CORALLO, SOLE, "#3FC1B0"][i] if int(t * 5) % 3 == i or parla else S1)
+        rett(c, -150, -168, 130, 40, S1); cerchio(c, 0, 50, 158, S1); cerchio(c, 0, 50, 134, INK); c.save(); c.translate(0, 50); c.arc(0, 0, 130, 0, 7); c.clip(); c.new_path(); onda(c, 78, 10, t * 5, "#1A93A2", 200, 60); c.restore()
+        for i in range(5): cerchio(c, 96 * math.cos(t * 2 + i * 1.3), 60 + 96 * math.sin(t * 2 + i * 1.3), 9 + i * 2, "#7CC7C4", .8)
+        c.save(); c.translate(0, 42); muso(c, 208, bocca, parla, ride, t, BIANCO); c.restore()
+    elif forma == "tostapane":
+        q = 60 * abs(math.sin(t * 6)) if ride else 14 * bocca
+        for s in (-1, 1): X = s * 72; col(c, "#C98A4B"); c.arc(X - 28, -170 - q, 34, math.pi, 0); c.arc(X + 28, -170 - q, 34, math.pi, 0); c.line_to(X + 62, 0); c.line_to(X - 62, 0); c.close_path(); c.fill(); rett(c, X - 42, -160 - q, 84, 90, "#F0C98A")
+        col(c, CORALLO); c.move_to(-190, 190); c.line_to(-180, -70); c.curve_to(-175, -130, 175, -130, 180, -70); c.line_to(190, 190); c.close_path(); c.fill(); rett(c, -205, 186, 410, 400, "#C93A24"); rett(c, 188, -20 + 50 * bocca, 44, 26, INK); rett(c, -140, -78, 280, 220, INK); c.save(); c.translate(0, 30); muso(c, 262, bocca, parla, ride, t, SOLE); c.restore()
+    elif forma == "telefono":
+        rett(c, -132, -235, 264, 760, INK); rett(c, -114, -205, 228, 740, "#5B3FA0"); rett(c, -40, -228, 80, 14, S1); rett(c, 72, -194, 34, 16, "#5FE0CE")
+        for i in range(8): cerchio(c, -78 + (i % 4) * 52, 175 + (i // 4) * 58, 19, [CORALLO, SOLE, "#3FC1B0", BIANCO][i % 4])
+        c.save(); c.translate(0, -30); muso(c, 220, bocca, parla, ride, t, BIANCO); c.restore()
+        if ride or parla: q = molla(min(1, (t * 2) % 3)); cerchio(c, 128, -215, 34 * q, CORALLO)
+    elif forma == "latta":
+        rett(c, -14, -250, 28, 60, S1); cerchio(c, 0, -255, 24, spia); col(c, S1); c.move_to(-120, -140); c.line_to(0, -215); c.line_to(120, -140); c.close_path(); c.fill(); rett(c, -150, -145, 300, 292, "#A9BACA")
+        for s in (-1, 1):
+            cerchio(c, s * 172, 0, 34, SOLE); cerchio(c, s * 66, -50, 52, BIANCO); cerchio(c, s * 66 + 12 * math.sin(t * 3), -50 + (14 if ride else 0), 24, INK)
+            if ride: rett(c, s * 66 - 54, -104, 108, 46, "#A9BACA")
+        rett(c, -92, 40, 184, 70, INK)
+        for i in range(6): h = 10 + 50 * bocca * abs(math.sin(i * 1.7 + t * 20)); rett(c, -80 + i * 28, 75 - h / 2, 18, h, CORALLO)
+    elif forma == "sfera":
+        cerchio(c, 0, 0, 172, G); cerchio(c, -60, -70, 40, BIANCO, .7); c.save(); c.scale(1, .82); cerchio(c, 0, 0, 132, INK); c.restore(); q = 1 if not ride else .5; c.save(); c.translate(24 * math.sin(t * 1.7), 0); c.scale(1, q if t % 2.9 > .13 else .08); cerchio(c, 0, 0, 74 + 26 * bocca, CORALLO); cerchio(c, 0, 0, 44, SOLE); cerchio(c, 0, 0, 18, INK); c.restore()
+        col(c, SOLE); c.set_line_width(16); c.save(); c.rotate(.25 + .1 * math.sin(t * 2)); c.scale(1, .28); c.new_path(); c.arc(0, 0, 232, .25, math.pi - .25); c.restore(); c.stroke()
+    elif forma == "aspirapolvere":
+        col(c, "#5B3FA0"); c.set_line_width(44); c.move_to(120, 170); c.curve_to(250, 60, 210, -190, 40 + 20 * math.sin(t * 4), -230); c.stroke(); rett(c, -60 + 20 * math.sin(t * 4), -262, 130, 52, INK)
+        ovale(c, 0, 330, 215, 200, "#5B3FA0"); ovale(c, 0, 40, 190, 165, "#7355BC"); rett(c, -190, 190, 380, 26, SOLE); ovale(c, 0, 40, 142, 118, INK); c.save(); c.translate(0, 44); muso(c, 220, bocca, parla, ride, t); c.restore()
+    else:                                                    # frigo
+        rett(c, -168, -245, 336, 800, "#7CC7C4"); rett(c, -168, 165, 336, 12, INK); rett(c, 122, -40, 20, 130, BIANCO); rett(c, 122, 200, 20, 120, BIANCO)
+        for X, Y, k in ((-110, 225, CORALLO), (-40, 250, SOLE), (20, 215, BIANCO)): c.save(); c.translate(X, Y); c.rotate(.2 * math.sin(X)); rett(c, -24, -24, 48, 48, k); c.restore()
+        rett(c, -140, -205, 236, 200, INK); c.save(); c.translate(-22, -106); muso(c, 220, bocca, parla, ride, t, SOLE); c.restore()
+        if ride:
+            for i in range(4): cerchio(c, -90 + i * 60, -270 - 40 * ((t * 2 + i * .3) % 1), 20, BIANCO, .7)
     c.restore()
 
 
@@ -320,7 +395,7 @@ def _studio(c, S, t, chi, bocca, ride, z, fx):
 
 def scena_intervista(c, S, t):
     ultimo, ride = studio(c, S, t); adesivo(c, S["canale"], 60, 190, 44, SOLE, INK, 0)
-    if ultimo: adesivo(c, "UGO, IA" if ultimo == "U" else "INTERVISTATORE", 540, 1180, 54, "#5FE0CE" if ultimo == "U" else BIANCO, INK, -.02, 1, True)
+    if ultimo: adesivo(c, stili.oggi.get("ia", stili.CAST[0])[0].upper() + ", IA" if ultimo == "U" else "INTERVISTATRICE" if stili.oggi.get("persona", {}).get("donna") else "INTERVISTATORE", 540, 1180, 54, "#5FE0CE" if ultimo == "U" else BIANCO, INK, -.02, 1, True)
     if ride:
         s = max(x for x in S["stacchi"] if x - .05 <= t)
         for i, (x, y) in enumerate(((150, 470), (930, 400), (540, 330))): posa_emoji(c, "😂", x, y - 60 * (t - s), 170 * molla((t - s - i * .07) / .2), .2 * math.sin(t * 9 + i))

@@ -1,5 +1,5 @@
 """Ogni giorno, e per ogni video, un aspetto diverso: tecnica dei disegni, colori, carattere, scritte, forme, animazioni, transizioni, musica."""
-import colorsys, math
+import colorsys, math, random
 from datetime import date
 import cairo
 
@@ -17,7 +17,14 @@ TRANSIZIONI = ["ombrellone", "cerchio", "strisce", "mattoncini", "sipario", "dia
 ENTRATE = ["fontana", "esplosione", "pioggia", "spirale"]
 RITMI = ["dance", "funk", "lofi", "ska"]
 VIDEO = ["rimini", "italia", "mondo", "curiosita", "intervista"]
-FERMI = {"#DE9A6C", "#C97F55", "#D98A5E", "#B86B45", "#4A2F24", "#7A2B22", "#1E8A56", "#D93A2F"}   # pelle, capelli, bandiera
+PELLI = [("#DE9A6C", "#C97F55"), ("#F3C6A0", "#DFA57C"), ("#8A5636", "#6F4228"), ("#B97A4E", "#9C6139"), ("#5F3B28", "#4A2C1D"), ("#EBB48A", "#D39669")]
+CAPELLI = ["#4A2F24", "#1F1A1A", "#C98B3A", "#A8452B", "#D9D4CC", "#7A4A2A", "#E8C46A"]
+# le IA intervistate: nome, donna, forma, voce, tono
+CAST = [("Ugo", False, "monitor", "it-IT-GiuseppeMultilingualNeural", "+18Hz"), ("Gina", True, "lavatrice", "it-IT-IsabellaNeural", "+12Hz"), ("Tino", False, "tostapane", "it-IT-DiegoNeural", "+30Hz"), ("Ada", True, "telefono", "en-US-AvaMultilingualNeural", "+15Hz"),
+        ("Pippo", False, "latta", "it-IT-GiuseppeMultilingualNeural", "-18Hz"), ("Olga", True, "sfera", "en-US-EmmaMultilingualNeural", "-10Hz"), ("Birillo", False, "aspirapolvere", "en-US-AndrewMultilingualNeural", "+25Hz"), ("Zelda", True, "frigo", "it-IT-ElsaNeural", "+5Hz")]
+ANIMALI = ["gatto", "cane", "pinguino", "gufo", "polpo", "orso", "rana", "coniglio"]
+EMOJI_ANIMALI = {"🐱": "gatto", "🐈": "gatto", "🐶": "cane", "🐕": "cane", "🐧": "pinguino", "🦉": "gufo", "🐦": "gufo", "🐙": "polpo", "🐻": "orso", "🐼": "orso", "🐸": "rana", "🐰": "coniglio", "🐇": "coniglio"}
+FERMI = {"#C4364A", "#DE9A6C", "#C97F55", "#D98A5E", "#B86B45", "#4A2F24", "#7A2B22", "#1E8A56", "#D93A2F"} | {x for p in PELLI for x in p} | set(CAPELLI)   # pelle, capelli, bandiera
 BASE = ("#FFC02E", "#F0523A", "#12808F", "#14233F", "#FFF9EC")
 oggi = {}
 
@@ -28,6 +35,9 @@ def imposta(giorno, video):
     prendi = lambda lista, passo, scarto: lista[(g * passo + v * scarto) % len(lista)]
     oggi.clear(); oggi.update(tecnica=prendi(TECNICHE, 3, 1), tavolozza=prendi(TAVOLOZZE, 2, 4), carattere=prendi(CARATTERI, 3, 2), scritte=prendi(SCRITTE, 2, 1), bordo=prendi(BORDI, 1, 1), moto=prendi(MOTI, 3, 2),
                               transizione=prendi(TRANSIZIONI, 2, 3), entrata=prendi(ENTRATE, 1, 1), ritmo=prendi(RITMI, 1, 1), specchio=(g + v) % 2 == 1)
+    c = random.Random(g * 31 + v); donna = (g // 2 + v) % 2 == 0
+    oggi.update(seme=g * 31 + v, animale=prendi(ANIMALI, 3, 1), ia=CAST[(g * 3) % len(CAST)], persona=dict(donna=donna, pelle=PELLI[(g * 5 + v) % len(PELLI)], capelli=CAPELLI[(g * 3 + v) % len(CAPELLI)], taglio=(g % 4), giacca=["#F0523A", "#12808F", "#5B3FA0", "#FFC02E", "#1E7A4C"][g * 2 % 5],
+                collo=["cravatta", "papillon", "maglia", "collana" if donna else "bretelle"][(g * 3) % 4], occhiali=["", "tondi", "", "quadri", "sole"][g * 2 % 5], extra=(["", "orecchini", "cappello"] if donna else ["", "baffi", "barba", "cappello"])[g % (3 if donna else 4)]))
     _tinte.clear()
     return oggi
 
