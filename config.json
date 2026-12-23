@@ -1,34 +1,148 @@
 {
   "profilo_social": "",
   "numero_notizie": 3,
-  "solo_notizie_confermate": false,
-  "ore_da_considerare": 26,
-  "voce": "it-IT-IsabellaNeural",
-  "velocita_voce": "+12%",
+  "ore_da_considerare": 48,
+  "voce": "it-IT-GiuseppeMultilingualNeural",
+  "velocita_voce": "+9%",
   "musica": true,
-  "parole_escluse": ["suicid", "si butta", "si toglie la vita", "si getta", "violenza sessuale", "violenze sessuali", "stupr", "abusi", "pedofil", "prostituzion", "bimbo", "bimba", "bambino morto", "neonat", "minorenn", "su minori", "oroscopo", "almanacco", "necrolog"],
+  "parole_escluse": [
+    "amazon",
+    "sconto",
+    "sconti",
+    "preorder",
+    "offerta",
+    "oroscopo",
+    "almanacco"
+  ],
   "zone": {
     "rimini": {
-      "luogo": "Rimini", "canale": "RIMINI ALLE 7",
-      "hashtag": "#rimini #riminicity #riviera #romagna #notizie #news",
+      "luogo": "Rimini",
+      "canale": "RIMINI, MA DAI!",
+      "hashtag": "#rimini #riviera #romagna #losapevi #perte",
       "fonti": [
-        {"nome": "Altarimini", "url": "https://altarimini.it/feed.xml", "locale": true},
-        {"nome": "Chiamami Città", "url": "https://www.chiamamicitta.it/feed/", "locale": true},
-        {"nome": "Chiamami Città", "url": "https://www.chiamamicitta.it/feed/?paged=2", "locale": true},
-        {"nome": "Corriere Romagna", "url": "https://www.corriereromagna.it/rss/home.xml", "locale": false},
-        {"nome": "ANSA", "url": "https://www.ansa.it/emiliaromagna/notizie/emiliaromagna_rss.xml", "locale": false}
+        {
+          "nome": "Altarimini",
+          "url": "https://altarimini.it/feed.xml",
+          "locale": true
+        },
+        {
+          "nome": "Chiamami Città",
+          "url": "https://www.chiamamicitta.it/feed/",
+          "locale": true
+        },
+        {
+          "nome": "Chiamami Città",
+          "url": "https://www.chiamamicitta.it/feed/?paged=2",
+          "locale": true
+        },
+        {
+          "nome": "Corriere Romagna",
+          "url": "https://www.corriereromagna.it/rss/home.xml",
+          "locale": false
+        },
+        {
+          "nome": "ANSA",
+          "url": "https://www.ansa.it/emiliaromagna/notizie/emiliaromagna_rss.xml",
+          "locale": false
+        }
       ]
     },
     "italia": {
-      "luogo": "Italia", "canale": "ITALIA ALLE 7",
-      "hashtag": "#italia #notizie #news #attualita #ultimenotizie",
+      "luogo": "Italia",
+      "canale": "ITALIA, MA DAI!",
+      "hashtag": "#losapevi #curiosita #italia #perte #imparacontiktok",
       "fonti": [
-        {"nome": "ANSA", "url": "https://www.ansa.it/sito/ansait_rss.xml", "locale": true},
-        {"nome": "Sky TG24", "url": "https://tg24.sky.it/rss/tg24.xml", "locale": true},
-        {"nome": "Adnkronos", "url": "https://www.adnkronos.com/RSS_PrimaPagina.xml", "locale": true},
-        {"nome": "Open", "url": "https://www.open.online/feed/", "locale": true},
-        {"nome": "Il Post", "url": "https://www.ilpost.it/feed/", "locale": true}
+        {
+          "nome": "Geopop",
+          "url": "https://www.geopop.it/feed/",
+          "locale": true
+        },
+        {
+          "nome": "Everyeye",
+          "url": "https://www.everyeye.it/feed/feed_news_rss.asp",
+          "locale": true
+        },
+        {
+          "nome": "Focus",
+          "url": "https://www.focus.it/rss",
+          "locale": true
+        },
+        {
+          "nome": "ANSA",
+          "url": "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml",
+          "locale": true
+        },
+        {
+          "nome": "ANSA",
+          "url": "https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml",
+          "locale": true
+        },
+        {
+          "nome": "ANSA",
+          "url": "https://www.ansa.it/sito/ansait_rss.xml",
+          "locale": true
+        },
+        {
+          "nome": "Sky TG24",
+          "url": "https://tg24.sky.it/rss/tg24.xml",
+          "locale": true
+        },
+        {
+          "nome": "Open",
+          "url": "https://www.open.online/feed/",
+          "locale": true
+        },
+        {
+          "nome": "Adnkronos",
+          "url": "https://www.adnkronos.com/RSS_PrimaPagina.xml",
+          "locale": true
+        }
+      ]
+    },
+    "mondo": {
+      "luogo": "Mondo",
+      "canale": "MONDO, MA DAI!",
+      "hashtag": "#losapevi #curiosita #mondo #perte #imparacontiktok",
+      "fonti": [
+        {
+          "nome": "AGI",
+          "url": "https://www.agi.it/estero/rss",
+          "locale": true
+        },
+        {
+          "nome": "Euronews",
+          "url": "https://it.euronews.com/rss",
+          "locale": true
+        },
+        {
+          "nome": "ANSA",
+          "url": "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
+          "locale": true
+        },
+        {
+          "nome": "Sky TG24",
+          "url": "https://tg24.sky.it/rss/tg24.xml",
+          "locale": true
+        },
+        {
+          "nome": "Geopop",
+          "url": "https://www.geopop.it/feed/",
+          "locale": true
+        },
+        {
+          "nome": "Everyeye",
+          "url": "https://www.everyeye.it/feed/feed_news_rss.asp",
+          "locale": true
+        },
+        {
+          "nome": "Focus",
+          "url": "https://www.focus.it/rss",
+          "locale": true
+        }
       ]
     }
-  }
+  },
+  "intelligenza_artificiale": true,
+  "modello_ia": "gemma3:12b",
+  "fonti_nel_testo": true
 }

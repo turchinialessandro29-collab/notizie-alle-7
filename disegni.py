@@ -327,4 +327,124 @@ def calcio(c, t):
 
 SCENE = {"mare": mare, "eventi": eventi, "cronaca": arco, "citta": ponte, "sport": sport, "strada": strada, "meteo": meteo, "calcio": calcio,
          "politica": palazzo, "colosseo": colosseo, "mondo": mondo, "economia": economia, "spettacolo": eventi}
-PANNELLO["colosseo"] = INK
+
+
+def gioco(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, "#5B3FA0"); R = Random(6)
+    for i in range(34):
+        x = R.randint(0, 27) * 40; y = (R.randint(0, 900) + t * R.randint(60, 200)) % 960 - 40
+        rett(c, x, y, 36, 36, R.choice(["#7355BC", "#7355BC", CORALLO, SOLE, "#3FC1B0"]))
+    c.save(); c.translate(540, 540 + 14 * math.sin(t * 3)); c.rotate(.07 * math.sin(t * 2.2)); col(c, BIANCO)
+    c.move_to(-190, -130); c.curve_to(-350, -140, -400, 220, -310, 235); c.curve_to(-230, 245, -200, 110, -130, 105); c.line_to(130, 105)
+    c.curve_to(200, 110, 230, 245, 310, 235); c.curve_to(400, 220, 350, -140, 190, -130); c.close_path(); c.fill()
+    rett(c, -248, -64, 44, 124, INK); rett(c, -288, -24, 124, 44, INK)
+    for k, (x, y, q) in enumerate(((226, -62, CORALLO), (286, -4, SOLE), (226, 54, "#3FC1B0"), (166, -4, "#5B3FA0"))):
+        cerchio(c, x, y, 30 * (1.25 if int(t * 5) % 4 == k else 1), q)
+    for x in (-86, 86): cerchio(c, x, 62, 46, INK); cerchio(c, x + 11 * math.sin(t * 5 + x), 62 + 9 * math.cos(t * 4), 31, "#46557A")
+    rett(c, -34, -70, 68, 20, INK); c.restore()
+
+
+def tech(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, "#12808F"); cerchio(c, 540, 520, 400, "#1A93A2"); cerchio(c, 540, 520, 290, "#25A7B3")
+    c.save(); c.translate(540, 530); c.rotate(.06 * math.sin(t * 2)); rett(c, -165, -310, 330, 620, INK); rett(c, -145, -270, 290, 530, BIANCO); cerchio(c, 0, 285, 14, BIANCO)
+    for i in range(5):
+        y = 300 - ((t * 130 + i * 150) % 750); c.save(); c.rectangle(-145, -270, 290, 530); c.clip()
+        sx = i % 2; rett(c, -125 + sx * 90, y, 160, 74, [CORALLO, "#CFE9E6"][sx]); rett(c, -105 + sx * 90, y + 22, 110, 9, INK, .6); rett(c, -105 + sx * 90, y + 42, 70, 9, INK, .6); c.restore()
+    c.restore()
+    for i in range(7):
+        f = (t * .4 + i / 7) % 1; x = [190, 880, 260, 820, 140, 930, 350][i]; y = 820 - 640 * f; q = 24 * math.sin(math.pi * f) + 4
+        col(c, CORALLO if i % 2 else SOLE); c.arc(x - q * .5, y, q * .56, math.pi * .85, 0); c.arc(x + q * .5, y, q * .56, math.pi, math.pi * 2.15); c.line_to(x, y + q * 1.2); c.close_path(); c.fill()
+
+
+def scienza(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, "#1D2B5C"); R = Random(12)
+    for i in range(60):
+        cerchio(c, R.randint(0, W), (R.randint(0, 900) + t * 55) % 920, 2 + 3 * abs(math.sin(t * 2 + i)), BIANCO, .85)
+    cerchio(c, 880, 330, 120, CORALLO); cerchio(c, 850, 300, 30, "#D43F2A"); cerchio(c, 920, 370, 20, "#D43F2A"); col(c, SOLE); c.set_line_width(16)
+    c.save(); c.translate(880, 330); c.rotate(-.35); c.scale(1, .26); c.arc(0, 0, 190, -.15, math.pi + .15); c.stroke(); c.restore()
+    c.save(); c.translate(470 + 26 * math.sin(t * 1.4), 520 + 18 * math.cos(t * 2)); c.rotate(.22 + .05 * math.sin(t * 2))
+    f = 130 + 45 * math.sin(t * 28)
+    for k, q in ((1, CORALLO), (.6, SOLE)): col(c, q); c.move_to(-52 * k, 190); c.curve_to(-60 * k, 250, -20 * k, 260, 0, 190 + f * k + 40); c.curve_to(20 * k, 260, 60 * k, 250, 52 * k, 190); c.fill()
+    col(c, CORALLO); c.move_to(-80, 60); c.line_to(-165, 200); c.line_to(-75, 170); c.close_path(); c.fill(); c.move_to(80, 60); c.line_to(165, 200); c.line_to(75, 170); c.close_path(); c.fill()
+    col(c, BIANCO); c.move_to(-70, 195); c.curve_to(-120, 20, -80, -170, 0, -270); c.curve_to(80, -170, 120, 20, 70, 195); c.close_path(); c.fill()
+    col(c, CORALLO); c.move_to(-54, -170); c.curve_to(-35, -215, -20, -245, 0, -270); c.curve_to(20, -245, 35, -215, 54, -170); c.close_path(); c.fill()
+    cerchio(c, 0, -60, 52, INK); cerchio(c, 0, -60, 38, "#7CC7C4"); cerchio(c, -12, -73, 11, BIANCO); c.restore()
+
+
+def animali(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, SOLE); cerchio(c, 540, 600, 430, "#FFD061"); y = 6 * math.sin(t * 3); k = "#E8743B"
+    c.set_line_cap(1); col(c, k); c.set_line_width(62); c.move_to(760, 860); c.curve_to(960, 840, 940, 640, 860 + 40 * math.sin(t * 3), 560); c.stroke()
+    c.save(); c.translate(540, 960); c.scale(1, 1.1); cerchio(c, 0, 0, 265, k); c.restore()
+    for s in (-1, 1):
+        for q, z in ((k, 1), ("#F7B49A", .58)):
+            col(c, q); c.move_to(540 + s * 225, 520 + y); c.line_to(540 + s * (205 + 20 * z), 520 + y - 235 * z); c.line_to(540 + s * (205 - 150 * z), 520 + y - 100 * z); c.close_path(); c.fill()
+    c.save(); c.translate(540, 560 + y); c.scale(1.12, .92); cerchio(c, 0, 0, 225, k); c.restore()
+    for x in (480, 540, 600): rett(c, x - 9, 360 + y, 18, 72, "#B9501F")
+    chiude = .08 if (t % 2.6) < .14 else 1; sg = 13 * math.sin(t * 1.3)
+    for s in (-1, 1):
+        c.save(); c.translate(540 + s * 100, 545 + y); c.scale(1, chiude); cerchio(c, 0, 0, 56, BIANCO); cerchio(c, sg, 0, 34, INK); cerchio(c, sg + 11, -12, 11, BIANCO); c.restore()
+        col(c, INK); c.set_line_width(7)
+        for d1 in (-16, 12, 40): c.move_to(540 + s * 135, 640 + y + d1 * .4); c.line_to(540 + s * 290, 625 + y + d1 * 1.2); c.stroke()
+        c.set_line_width(10); c.arc(540 + s * 29, 650 + y, 29, 0, math.pi); c.stroke()
+    col(c, "#C4364A"); c.move_to(512, 618 + y); c.line_to(568, 618 + y); c.line_to(540, 650 + y); c.close_path(); c.fill()
+
+
+def musica_(c, t):
+    b = abs(math.sin(t * 2 * math.pi)) ** 6; rett(c, 0, 0, W, ORIZ + 40, "#D6336C")
+    for i in range(12):
+        a = i * math.pi / 6 + t * .25; col(c, "#E2527F"); c.move_to(540, 560); c.line_to(540 + 1200 * math.cos(a), 560 + 1200 * math.sin(a)); c.line_to(540 + 1200 * math.cos(a + .26), 560 + 1200 * math.sin(a + .26)); c.fill()
+    for i in range(18):
+        h = 70 + 190 * abs(math.sin(t * 5 + i * 1.7)); rett(c, 18 + i * 59, 890 - h, 42, h, SOLE)
+    r = 270 + 12 * b; cerchio(c, 540, 520, r, INK)
+    for q in (.86, .74, .62, .5): col(c, "#34456B"); c.set_line_width(5); c.arc(540, 520, r * q, 0, 7); c.stroke()
+    col(c, BIANCO, .16)
+    for a in (t * 3, t * 3 + math.pi): c.move_to(540, 520); c.arc(540, 520, r * .95, a, a + .4); c.close_path(); c.fill()
+    cerchio(c, 540, 520, 100, "#3FC1B0"); c.save(); c.translate(540, 520); c.rotate(t * 3); rett(c, -62, -9, 40, 18, BIANCO); rett(c, 22, -9, 40, 18, BIANCO); c.restore(); cerchio(c, 540, 520, 15, INK)
+    for i, x in enumerate((130, 940, 220, 870)):
+        f = (t * .5 + i * .25) % 1; y = 720 - 520 * f; X = x + 25 * math.sin(t * 3 + i); a = min(1, 4 * (1 - f)); cerchio(c, X, y, 28, BIANCO, a); rett(c, X + 18, y - 96, 11, 98, BIANCO, a); rett(c, X + 18, y - 96, 48, 24, BIANCO, a)
+
+
+def cinema(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, "#241B4B")
+    for x, a in ((180, .35 + .12 * math.sin(t)), (900, 2.79 + .12 * math.sin(t * 1.2))):
+        col(c, "#FFE9A8", .22); c.move_to(x, 150); c.line_to(x + 1400 * math.cos(a), 150 + 1400 * math.sin(a)); c.line_to(x + 1400 * math.cos(a + .35 * (1 if x < 500 else 1)), 150 + 1400 * math.sin(a + .35)); c.fill()
+    R = Random(9)
+    for i in range(13):
+        f = (t * .55 + R.random()) % 1; x = 540 + (R.random() - .5) * 760 * f; y = 520 - 1500 * f * (1 - f) + 250 * f * f
+        for dx, dy, r in ((-17, 0, 25), (17, -4, 26), (0, 17, 24), (0, -19, 22)): cerchio(c, x + dx, y + dy, r, "#FFF3CF")
+        cerchio(c, x, y, 12, SOLE)
+    for i in range(16):
+        x = 330 + (i % 8) * 60; y = 505 - 34 * (i // 8) - 12 * math.sin(i * 2.4)
+        for dx, dy, r in ((-18, 0, 30), (18, -5, 31), (0, 17, 28), (0, -20, 26)): cerchio(c, x + dx, y + dy, r, "#FFF3CF")
+        cerchio(c, x, y, 13, SOLE)
+    for i in range(8):
+        col(c, CORALLO if i % 2 == 0 else BIANCO); a, b = i / 8, (i + 1) / 8
+        c.move_to(290 + 500 * a, 530); c.line_to(290 + 500 * b, 530); c.line_to(350 + 380 * b, 900); c.line_to(350 + 380 * a, 900); c.close_path(); c.fill()
+    rett(c, 276, 512, 528, 32, "#C93A24")
+
+
+def cibo(c, t):
+    rett(c, 0, 0, W, ORIZ + 40, "#3FC1B0")
+    for i in range(-2, 13): 
+        if i % 2: rett(c, i * 100, 0, 100, ORIZ + 40, "#4ECDBC")
+    c.save(); c.translate(540, 860); c.rotate(.06 * math.sin(t * 2.5)); c.translate(0, -860 + 6 * math.sin(t * 5))
+    col(c, "#E2A458"); c.move_to(-135, 590); c.line_to(135, 590); c.line_to(0, 910); c.close_path(); c.fill(); col(c, "#B97B34"); c.set_line_width(8)
+    c.save(); c.move_to(-135, 590); c.line_to(135, 590); c.line_to(0, 910); c.close_path(); c.clip()
+    for i in range(-6, 9): c.move_to(i * 48 - 160, 570); c.line_to(i * 48 + 60, 920); c.move_to(i * 48 + 160, 570); c.line_to(i * 48 - 60, 920)
+    c.stroke(); c.restore()
+    for x, y, r, k in ((-80, 520, 112, "#F28FA6"), (84, 520, 112, "#FFF3CF"), (0, 385, 118, "#7B4A2E")):
+        cerchio(c, x, y, r, k); cerchio(c, x - r * .35, y - r * .38, r * .17, BIANCO, .55)
+    for i, x in enumerate((-150, -60, 40, 140)): 
+        g = 28 + 14 * math.sin(t * 1.5 + i); k = "#F28FA6" if x < 0 else "#FFF3CF"; rett(c, x - 17, 585, 34, g, k); cerchio(c, x, 585 + g, 17, k)
+    cerchio(c, 12, 262, 40, CORALLO); cerchio(c, 0, 250, 9, BIANCO); col(c, INK); c.set_line_width(7); c.move_to(14, 226); c.curve_to(20, 190, 40, 170, 62, 166); c.stroke()
+    R = Random(3)
+    for i in range(22): 
+        a = R.random() * 6.3; q = R.random() * 95; c.save(); c.translate(q * math.cos(a), 370 + q * math.sin(a) * .9); c.rotate(R.random() * 3); rett(c, -13, -4, 26, 8, R.choice([CORALLO, SOLE, "#3FC1B0", BIANCO])); c.restore()
+    c.restore()
+
+
+SCENE.update(gioco=gioco, tech=tech, scienza=scienza, animali=animali, musica=musica_, cinema=cinema, cibo=cibo)
+PANNELLO.update(colosseo=INK, gioco="#2E1D63", tech="#0B4A57", scienza="#141E45", animali="#8A3B12", musica="#5E1238", cinema="#170F36", cibo="#11574F")
+
+SCENE["arco_calmo"] = lambda c, t: arco(c, t, True)
+PANNELLO["arco_calmo"] = INK

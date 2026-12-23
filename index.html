@@ -1,6 +1,6 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Notizie alle 7</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F4DDB0">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><meta name="apple-mobile-web-app-title" content="Notizie 7">
+<title>Ma dai!</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F4DDB0">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><meta name="apple-mobile-web-app-title" content="Ma dai!">
 <style>
 @font-face{font-family:Anton;src:url(Anton-Regular.ttf)}@font-face{font-family:Fira;src:url(FiraSans-Medium.ttf)}
 :root{--ink:#14233F;--sabbia:#F4DDB0;--chiaro:#FFF9EC;--forte:#C93A24}
@@ -8,7 +8,7 @@ body.italia{--forte:#176B43}
 *{box-sizing:border-box}body{margin:0;background:var(--sabbia);color:var(--ink);font:17px/1.45 Fira,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
 h1{font:400 34px/1.1 Anton,sans-serif;margin:0 0 14px;text-transform:uppercase}
-.zone{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);margin-bottom:14px}
+body.mondo{--forte:#2A4FB5}.zone{display:grid;grid-template-columns:1fr 1fr 1fr;border:3px solid var(--ink);margin-bottom:14px}
 .zone button{font:400 24px/1 Anton,sans-serif;text-transform:uppercase;padding:15px 0;border:0;background:var(--chiaro);color:var(--ink)}
 .zone button[aria-pressed=true]{background:var(--forte);color:#fff}
 #data{margin:0 0 10px}video{display:block;width:min(100%,calc(62vh*9/16));margin:0 auto 14px;aspect-ratio:9/16;background:var(--ink)}
@@ -17,21 +17,21 @@ h1{font:400 34px/1.1 Anton,sans-serif;margin:0 0 14px;text-transform:uppercase}
 button:disabled{opacity:.55}button:focus-visible,a:focus-visible{outline:4px solid #12808F;outline-offset:2px}
 #esito{min-height:26px;margin:8px 0 0}h2{font:400 24px/1.2 Anton,sans-serif;margin:22px 0 4px;text-transform:uppercase}
 ol{margin:0;padding:0;list-style:none}li.n{padding:14px 0;border-top:3px solid var(--ink)}li.n p{margin:4px 0}.t{font-size:18px}.a{display:block;color:#0B5661;padding:6px 0}.k{color:#A32B17}
-.pie{margin-top:18px;border-top:3px solid var(--ink);padding-top:14px}.pie a{color:#0B5661}
+.n{padding:12px 0}audio{width:100%}summary,.pie>a{display:block;padding:12px 0;color:#0B5661}summary{cursor:pointer}.a{overflow-wrap:anywhere}.pie{margin-top:18px;border-top:3px solid var(--ink);padding-top:14px}.pie a{color:#0B5661}
 </style></head><body><main>
-<h1>Notizie alle 7</h1>
-<div class="zone" role="group" aria-label="Zona delle notizie"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Tutta Italia</button></div>
+<h1>Ma dai!</h1>
+<div class="zone" role="group" aria-label="Zona"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Italia</button><button data-z="mondo" aria-pressed="false">Mondo</button></div>
 <p id="data" role="status">Carico il video…</p>
 <div id="corpo" hidden>
 <video id="v" controls playsinline preload="metadata"></video>
 <div class="az"><button id="condividi" disabled>Preparo il video…</button><button id="copia">Copia testo</button><a id="scarica" download>Scarica video</a></div>
 <p id="esito" role="status"></p>
-<h2>Controlla prima di pubblicare</h2><ol id="lista"></ol></div>
-<p class="pie"><a id="ora" target="_blank" rel="noopener" hidden>Crea un nuovo video adesso</a></p>
+</div>
+<div class="pie"><a id="ora" target="_blank" rel="noopener" hidden>Crea un nuovo video adesso</a><details id="vv" hidden><summary>Scegli la voce</summary><div id="voci"></div></details><details id="cc"><summary>Verifica i fatti</summary><ol id="lista"></ol></details></div>
 </main><script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let D,zona='rimini',file=null,giro=0;
-try{zona=localStorage.zona==='italia'?'italia':'rimini'}catch(e){}
+try{zona=['rimini','italia','mondo'].includes(localStorage.zona)?localStorage.zona:'rimini'}catch(e){}
 const oggi=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date());
 async function mostra(){
   const mio=++giro,d=D[zona];document.body.className=zona;file=null;$('esito').textContent='';
@@ -40,10 +40,8 @@ async function mostra(){
   $('data').textContent=(d.giorno===oggi()?'Oggi, ':'Ultimo video: ')+d.data+' (creato alle '+d.ora+')';
   const url=zona+'.mp4?v='+d.versione,nome=zona+'-'+d.giorno+'.mp4';
   $('v').poster=zona+'.jpg?v='+d.versione;$('v').src=url;$('scarica').href=url;$('scarica').download=nome;
-  const L=$('lista');L.textContent='';
-  for(const n of d.notizie){const li=el('li','n');li.append(el('p','t',n.titolo),el('p',n.conferme>1?'':'k',n.conferme>1?n.conferme+' testate lo riportano':'Una sola testata: verifica con attenzione'));
-    for(const x of n.differenze)li.append(el('p','k','Numeri diversi: '+x));
-    for(const a of n.articoli){const k=el('a','a','Leggi su '+a.fonte);if(/^https?:/.test(a.link))k.href=a.link;k.target='_blank';k.rel='noopener';li.append(k)}L.append(li)}
+  const L=$('lista');L.textContent='';$('cc').open=false;
+  for(const n of d.storie||[]){const li=el('li','n');li.append(el('p','t',n.testo));for(const a of n.articoli.slice(0,3)){const k=el('a','a',a.titolo);if(/^https?:/.test(a.link))k.href=a.link;k.target='_blank';k.rel='noopener';li.append(k)}L.append(li)}
   const b=$('condividi');b.disabled=true;b.textContent='Preparo il video…';
   try{const r=await fetch(url);if(!r.ok)throw 0;const f=new File([await r.blob()],nome,{type:'video/mp4'});if(mio!==giro)return;
     if(navigator.canShare&&navigator.canShare({files:[f]})){file=f;b.disabled=false;b.textContent='Condividi sui social'}else b.textContent='Usa "Scarica video"'}
@@ -55,8 +53,8 @@ $('condividi').onclick=async()=>{if(!file)return;copia().then(ok=>{if(ok)$('esit
   try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('esito').textContent='Condivisione non riuscita: usa "Scarica video".'}};
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zona=b.dataset.z;try{localStorage.zona=zona}catch(e){}if(D)mostra()});
 async function carica(){try{const r=await fetch('dati.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const n=await r.json(),v=x=>x&&x.versione;
-  const cambia=!D||v(D.rimini)!==v(n.rimini)||v(D.italia)!==v(n.italia);D=n;
-  if(n.repo){$('ora').hidden=false;$('ora').href='https://github.com/'+n.repo+'/actions/workflows/ogni-mattina.yml'}if(cambia)mostra()}
+  const cambia=!D||['rimini','italia','mondo'].some(k=>v(D[k])!==v(n[k]));D=n;
+  if(n.voci&&n.voci.length){$('vv').hidden=false;$('voci').textContent='';for(const v of n.voci){const p=el('div','n'),a=el('audio');a.controls=true;a.preload='none';a.src=v.file;p.append(el('p','t',v.nome+(v.attuale?' (in uso)':'')),a);$('voci').append(p)}$('voci').append(el('p','','Per cambiarla, chiedi a Claude di preparare il file config.json con il nome scelto.'))}if(n.repo){$('ora').hidden=false;$('ora').href='https://github.com/'+n.repo+'/actions/workflows/ogni-mattina.yml'}if(cambia)mostra()}
   catch(e){if(!D)$('data').textContent='Non riesco a caricare: controlla la connessione e riapri la pagina.'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carica()});carica();
 </script></body></html>

@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 from disegni import *
 
 TEMA = {"rimini": dict(ombrelloni=(CORALLO, MARE, SOLE), grande=(SOLE, BIANCO), passaggio=(CORALLO, BIANCO), forte=CORALLO, fine=(CORALLO, SOLE)),
-        "italia": dict(ombrelloni=(TRICOLORE[0], INK, TRICOLORE[1]), grande=(TRICOLORE[0], BIANCO), passaggio=(TRICOLORE[0], TRICOLORE[1]), forte=TRICOLORE[1], fine=(TRICOLORE[0], TRICOLORE[1]))}
+        "italia": dict(ombrelloni=(TRICOLORE[0], INK, TRICOLORE[1]), grande=(TRICOLORE[0], BIANCO), passaggio=(TRICOLORE[0], TRICOLORE[1]), forte=TRICOLORE[1], fine=(TRICOLORE[0], TRICOLORE[1])),
+        "mondo": dict(ombrelloni=(SOLE, INK, MARE), grande=(SOLE, BIANCO), passaggio=("#2F5BD0", BIANCO), forte="#2F5BD0", fine=("#2F5BD0", SOLE))}
 
 QUI = Path(__file__).resolve().parent
 FPS, SR, PASS = 30, 44100, 9      # PASS = fotogrammi per aprire/chiudere l'ombrellone
@@ -65,91 +66,122 @@ def molla(x):
     return 0 if x <= 0 else 1 if x >= 1 else 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
 
 
-def testata(c, S, t, chiaro=BIANCO):
-    n = S["quante"]
-    for i in range(n):                       # barra di avanzamento a tacche
-        w = (936 - 12 * (n - 1)) / n; x = 72 + i * (w + 12)
-        rett(c, x, 118, w, 9, INK, .3)
-        q = 1 if i < S["indice"] else min(1, t / S["durata"]) if i == S["indice"] else 0
-        rett(c, x, 118, w * q, 9, chiaro)
-    d = 40; w = scritta(S["canale"], "t", d, INK)[1]
-    rett(c, 72, 146, w + 36, 66, SOLE); posa(c, S["canale"], "t", d, INK, 90, 148)
+def emoji(e, d=109):
+    """Emoji a colori (carattere Noto), o niente se non disponibile."""
+    if ("emoji", e) not in _c:
+        r = None
+        try:
+            f = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+            im = Image.new("RGBA", (150, 150), (0, 0, 0, 0)); ImageDraw.Draw(im).text((75, 75), e, font=f, embedded_color=True, anchor="mm")
+            q = im.getbbox()
+            if q and q[2] - q[0] > 40:
+                a = np.asarray(im.resize((300, 300), Image.LANCZOS), np.float32); al = a[..., 3:] / 255
+                px = np.ascontiguousarray(np.concatenate([a[..., 2:3] * al, a[..., 1:2] * al, a[..., :1] * al, a[..., 3:]], 2).astype(np.uint8))
+                r = (cairo.ImageSurface.create_for_data(px, cairo.FORMAT_ARGB32, 300, 300, 1200), px)
+        except Exception:
+            pass
+        _c[("emoji", e)] = r
+    return _c[("emoji", e)]
 
 
-def scena_notizia(c, S, t):
-    s = S["storia"]; bg = PANNELLO[S["disegno"]]
-    (SCENE[S["disegno"]](c, t, s.triste) if S["disegno"] == "cronaca" else SCENE[S["disegno"]](c, t))
-    rett(c, 0, ORIZ, W, H - ORIZ, bg)
-    testata(c, S, t)
-    w = scritta(s.etichetta, "b", 38, INK)[1]; e = molla((t - .1) / .4)
-    c.save(); c.translate(SX, ORIZ); c.scale(max(.01, e), 1); c.translate(-SX, -ORIZ)
-    rett(c, SX, ORIZ - 32, w + 44, 64, BIANCO); posa(c, s.etichetta, "b", 38, INK, SX + 22, ORIZ - 24); c.restore()
-    righe, d = S["righe"]; tot = sum(map(len, righe)); y, fatti = ORIZ + 52, 0
-    for r in righe:                          # il titolo compare parola per parola, a tempo con la voce
-        x = SX
-        for p in r.split():
-            q = (t - .3 - fatti / tot * S["voce_titolo"] * .92) / .22
-            if q > 0:
-                posa(c, p, "t", d, SOLE if any(z.isdigit() for z in p) else BIANCO, x, y, min(1, q * 2), .7 + .3 * molla(q))
-            x += font("t", d).getlength(p + " "); fatti += len(p) + 1
-        y += d * 1.2
-    if s.testo:
-        q = (t - S["inizio_testo"]) / .35; righe, d = S["righe2"]; y += 26
-        if q > 0:
-            for i, r in enumerate(righe):
-                posa(c, r, "m", d, BIANCO, SX, y + i * d * 1.27 + 24 * (1 - min(1, q)) ** 2, q)
-    q = (t - .9) / .4
-    if q > 0:                                # quante testate riportano il fatto
-        y = 1492; testo = f"{s.conferme} TESTATE LO RIPORTANO" if s.conferme > 1 else "UNA SOLA TESTATA, FINORA"
-        c.push_group(); w = scritta(testo, "b", 34, INK)[1]
-        rett(c, SX, y, w + 36, 56, SOLE if s.conferme > 1 else SABBIA); posa(c, testo, "b", 34, INK, SX + 18, y + 6)
-        posa(c, "Fonti: " + ", ".join(s.fonti), "m", 34, BIANCO, SX, y + 66)
-        c.pop_group_to_source(); c.paint_with_alpha(min(1, q))
+def posa_emoji(c, e, x, y, lato, rot=0, a=1):
+    r = emoji(e)
+    if r and lato > 1:
+        c.save(); c.translate(x, y); c.rotate(rot); c.scale(lato / 300, lato / 300); c.set_source_surface(r[0], -150, -150); c.paint_with_alpha(max(0, min(1, a))); c.restore()
+
+
+def adesivo(c, testo, x, y, d, sfondo, inchiostro, rot=0, s=1, centro=False):
+    if s <= 0: return
+    _, w, h, _ = scritta(testo, "t", d, inchiostro); L = w + d * .7
+    c.save(); c.translate(x + (0 if centro else L / 2), y); c.rotate(rot); c.scale(s, s)
+    rett(c, -L / 2 + 9, -d * .72 + 10, L, d * 1.44, INK, .35); rett(c, -L / 2, -d * .72, L, d * 1.44, sfondo)
+    posa(c, testo, "t", d, inchiostro, 0, -h / 2 - d * .02, centro=True); c.restore()
+
+
+def gruppi(parole):
+    """Spezza il parlato in didascalie da 1-4 parole."""
+    out, g = [], []
+    for p in parole:
+        if g and (len(g) >= 4 or len(" ".join(x[0] for x in g)) + len(p[0]) > 19 or g[-1][0][-1] in ".!?:,"):
+            out.append(g); g = []
+        g.append(p)
+    return out + ([g] if g else [])
+
+
+def karaoke(c, S, t, cy, massimo=136, larg=920):
+    gg = S["gruppi"]; n = next((i for i in range(len(gg) - 1, -1, -1) if t >= gg[i][0][1] - .04), None)
+    if n is None: return
+    g = gg[n]; testi = [p[0].upper().strip(",.:;") if p[0][-1] in ",.:;" else p[0].upper() for p in g]
+    if n not in S["impag"]:
+        for d in range(massimo, 59, -4):
+            righe, r, x = [], [], 0; f = font("t", d); sp = d * .24
+            for i, p in enumerate(testi):
+                w = f.getlength(p)
+                if r and x + sp + w > larg: righe.append((r, x)); r, x = [], 0
+                r.append((i, x + (sp if r else 0), w)); x += (sp if len(r) > 1 else 0) + w
+            righe.append((r, x))
+            if len(righe) <= 2 and max(q for _, q in righe) <= larg: break
+        S["impag"][n] = (righe, d)
+    righe, d = S["impag"][n]; e = molla((t - g[0][1] + .04) / .16); alt = d * 1.3; y0 = cy - alt * len(righe) / 2
+    c.save(); c.translate(540, cy); c.scale(.8 + .2 * e, .8 + .2 * e); c.translate(-540, -cy)
+    for k, (r, tot) in enumerate(righe):
+        for i, x, w in r:
+            X, Y = 540 - tot / 2 + x, y0 + k * alt; attiva = g[i][1] <= t + .02 and (i + 1 == len(g) or t + .02 < g[i + 1][1])
+            if attiva: rett(c, X - d * .1, Y + d * .14, w + d * .2, d * 1.2, SOLE)
+            elif "ombra" in S: posa(c, testi[i], "t", d, INK, X + 6, Y + 7, .8)
+            posa(c, testi[i], "t", d, INK if attiva else BIANCO, X, Y)
+    c.restore()
+
+
+def camera(c, S, t, disegno, base=1.33):
+    """Illustrazione a tutto campo con zoom a scatto a ogni nuova frase."""
+    ultimo = max([f for f in S["frasi"] if f <= t], default=0); k = sum(f <= t for f in S["frasi"])
+    z = base * (1 + .012 * t) if S.get("serio") else base * (1 + .012 * t + .10 * math.exp(-(t - ultimo) * 7)) + (.09 if k % 2 == 0 else 0)
+    c.save(); c.rectangle(0, 0, W, 1185); c.clip(); c.translate(540, 1180); c.scale(z, z); c.translate(-540, -ORIZ - 6); SCENE[disegno](c, t + S.get("sfasa", 0)); c.restore()
+    if z * ORIZ < 1180: rett(c, 0, 0, W, 1, INK)
 
 
 def scena_apertura(c, S, t):
-    T = TEMA[S["zona"]]; mare(c, t, T["ombrelloni"]); rett(c, 0, ORIZ, W, H - ORIZ, SABBIA)
-    c.save(); c.rectangle(0, ORIZ, W, H - ORIZ); c.clip()
-    ombrellone(c, 930, 1660, 330 * molla(t / .5), t * .12, *T["grande"]); c.restore()
-    for i, (r, d) in enumerate(S["righe"]):
-        q = (t - .08 - i * .16) / .3
-        posa(c, r, "t", d, INK if i else T["forte"], SX, ORIZ + 26 + i * 208, min(1, max(0, q * 2)), .6 + .4 * molla(q) if q > 0 else .6)
-    q = min(1, max(0, (t - .6) / .3))
-    posa(c, S["data"], "b", 52, INK, SX, ORIZ + 474, q); posa(c, S["sotto"], "m", 42, INK, SX, ORIZ + 548, q)
+    n = int(t / .55) % len(S["disegni"]); camera(c, dict(frasi=[int(t / .55) * .55]), t, S["disegni"][n]); rett(c, 0, 1180, W, H - 1180, PANNELLO[S["disegni"][n]])
+    adesivo(c, S["canale"], 540, 1180, 92, SOLE, INK, -.035, molla((t + .12) / .3), True); karaoke(c, S, t, 1430, 130)
+
+
+def scena_storia(c, S, t):
+    camera(c, S, t, S["disegno"]); rett(c, 0, 1180, W, H - 1180, PANNELLO[S["disegno"]])
+    if S["emoji"]:
+        R = Random(S["numero"])
+        for i in range(9):                    # pioggia di emoji all'inizio
+            f = (t - .06 * i) / 1.25
+            if 0 < f < 1: posa_emoji(c, S["emoji"], R.randint(80, 1000), 1180 - 1250 * f + 420 * f * f, 130, (R.random() - .5) * 2 + t, 1 - f ** 4)
+        q = molla((t - 1.0) / .35)
+        posa_emoji(c, S["emoji"], 880, 1120 + 10 * math.sin(t * 5), 250 * q, .14 * math.sin(t * 3))
+    adesivo(c, S["tag"], 60, 1180, 66, BIANCO, INK, -.03, molla((t - .05) / .3)); adesivo(c, S["canale"], 60, 190, 40, SOLE, INK, 0)
+    q = molla((t - .1) / .35); c.save(); c.translate(968, 206); c.scale(max(.01, q), max(.01, q)); cerchio(c, 6, 7, 62, INK, .35); cerchio(c, 0, 0, 62, CORALLO)
+    posa(c, str(S["numero"]), "t", 82, BIANCO, 0, -62, centro=True); c.restore()
+    karaoke(c, S, t, 1418)
 
 
 def scena_chiusura(c, S, t):
-    T = TEMA[S["zona"]]; rett(c, 0, 0, W, H, T["fine"][0]); ombrellone(c, 540, 520, 330 * molla(t / .5), t * .2, T["fine"][1], BIANCO)
-    for i, r in enumerate(("E TU,", "COSA NE PENSI?")):
-        q = (t - .15 - i * .2) / .3
-        posa(c, r, "t", 150, BIANCO, 540, 900 + i * 180, min(1, max(0, q * 2)), .6 + .4 * molla(q) if q > 0 else .6, True)
-    q = (t - .7) / .3
-    posa(c, "Scrivilo nei commenti", "b", 50, INK if S["zona"] == "rimini" else SOLE, 540, 1312, q, centro=True)
-    if S["profilo"]:
-        posa(c, S["profilo"], "b", 50, BIANCO, 540, 1388, q, centro=True)
-    posa(c, "Fonti: " + ", ".join(S["fonti"]), "m", 32, BIANCO, 540, 1470, q, centro=True)
+    T = TEMA[S["zona"]]; rett(c, 0, 0, W, H, T["fine"][0]); ombrellone(c, 540, 520, (290 + 16 * math.exp(-(t % .5) * 8)) * molla(t / .4), t * .5, T["fine"][1], BIANCO)
+    for i, e in enumerate(S["emojis"]): posa_emoji(c, e, 540 + 385 * math.cos(t * .9 + i * 2.1), 520 + 360 * math.sin(t * .9 + i * 2.1), 190 * molla((t - .2 - i * .12) / .35), .2 * math.sin(t * 4 + i))
+    karaoke(c, S, t, 1200, 132); q = molla((t - 1) / .3); adesivo(c, S["profilo"] or "SCRIVILO NEI COMMENTI", 540, 1455, 62, BIANCO, INK, .03 * math.sin(t * 6), q, True)
 
 
 def prepara(S):
-    if S["tipo"] == "notizia":
-        s = S["storia"]
-        S["righe"] = adatta(s.titolo.upper(), "t", LARG, 345 if s.testo else 540, 104, 50, 1.2)
-        S["righe2"] = adatta(s.testo, "m", LARG, 175, 42, 32, 1.27) if s.testo else ([], 0)
+    S["gruppi"] = gruppi(S["parole"]); S["impag"] = {}
     S["durata"] = round(S["durata"] * FPS) / FPS
     return S
 
 
-DISEGNA = {"apertura": scena_apertura, "notizia": scena_notizia, "chiusura": scena_chiusura}
+DISEGNA = {"apertura": scena_apertura, "storia": scena_storia, "chiusura": scena_chiusura}
+PASS = 6
 
 
 def fotogramma(c, S, i, n, prima, ultima):
-    t = i / FPS
-    c.save(); DISEGNA[S["tipo"]](c, S, t); c.restore()
-    k = 0                                    # transizione: un ombrellone si apre e copre lo schermo
+    c.save(); DISEGNA[S["tipo"]](c, S, i / FPS); c.restore(); k = 0
     if not prima and i < PASS: k = 1 - (i + 1) / PASS
     if not ultima and i >= n - PASS: k = (i - (n - PASS) + 1) / PASS
-    if k > 0:
-        ombrellone(c, 540, 960, 1180 * k ** .8, k * 1.3, TEMA[S["zona"]]["passaggio"][0], BIANCO, False)
+    if k > 0: ombrellone(c, 540, 960, 1180 * k ** .8, k * 1.6, TEMA[S["zona"]]["passaggio"][0], BIANCO, False)
 
 
 def ffmpeg():
@@ -161,38 +193,36 @@ NASCOSTO = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
 
 
 def leggi_audio(p):
+    """Audio della voce senza silenzi ai bordi, e secondi tolti all'inizio."""
     r = subprocess.run([ffmpeg(), "-v", "error", "-i", str(p), "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, check=True, **NASCOSTO)
-    a = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
-    forte = np.flatnonzero(np.abs(a) > .012)
-    return a[max(0, forte[0] - 1500):forte[-1] + 3000] if len(forte) else a
+    a = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768; forte = np.flatnonzero(np.abs(a) > .012)
+    if not len(forte): raise RuntimeError("audio vuoto")
+    i = max(0, forte[0] - 1000)
+    return a[i:forte[-1] + 2500], i / SR
 
 
 def musica(dur):
-    """Base originale generata al volo: nessun problema di diritti."""
-    n = int(dur * SR); out = np.zeros(n + SR * 3, np.float32); bt = 60 / 112; rng = np.random.default_rng(7)
-    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    """Base dance originale generata al volo: nessun problema di diritti."""
+    n = int(dur * SR); out = np.zeros(n + SR * 3, np.float32); bt = .5; rng = np.random.default_rng(7); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
-    def nota(m, d, v, morbida):
+    def metti(a, t, v=1):
+        i = int(t * SR); a = a[:max(0, len(out) - i)]; out[i:i + len(a)] += v * a
+
+    def nota(m, d, dec, armoniche):
         x = np.arange(int(d * SR)) / SR; f = hz(m)
-        o = np.sin(2 * np.pi * f * x + 1.4 * np.exp(-x * 9) * np.sin(4 * np.pi * f * x))
-        return (v * o * np.exp(-x * (2.2 if morbida else 6)) * np.minimum(1, x / .004)).astype(np.float32)
-
-    def metti(a, t):
-        i = int(t * SR); a = a[:max(0, len(out) - i)]; out[i:i + len(a)] += a
-    x = np.arange(int(.22 * SR)) / SR
-    cassa = (.75 * np.sin(2 * np.pi * (48 * x + 7 * (1 - np.exp(-x * 32)))) * np.exp(-x * 15)).astype(np.float32)
-    x = np.arange(int(.05 * SR)) / SR
-    piatto = (.11 * np.diff(rng.normal(size=len(x) + 1)) * np.exp(-x * 85)).astype(np.float32)
-    accordi = [(53, 57, 60, 64), (55, 59, 62, 64), (52, 55, 59, 62), (57, 60, 64, 67)]
+        o = sum(np.sin(2 * np.pi * f * h * x) / h ** 1.15 for h in range(1, armoniche + 1))
+        return (o * np.exp(-x * dec) * np.minimum(1, x / .005)).astype(np.float32)
+    x = np.arange(int(.25 * SR)) / SR; cassa = (np.sin(2 * np.pi * (47 * x + 9 * (1 - np.exp(-x * 34)))) * np.exp(-x * 13)).astype(np.float32)
+    x = np.arange(int(.16 * SR)) / SR; r = np.diff(rng.normal(size=len(x) + 1)); clap = (.3 * r * (np.exp(-x * 30) + .6 * np.exp(-np.abs(x - .018) * 160))).astype(np.float32)
+    x = np.arange(int(.06 * SR)) / SR; hat = (.12 * np.diff(rng.normal(size=len(x) + 1)) * np.exp(-x * 70)).astype(np.float32)
+    accordi = [(57, 60, 64, 67), (53, 57, 60, 64), (48, 52, 55, 59), (55, 59, 62, 64)]; riff = (3, 2, 1, 2, 3, 1, 2, 0)
     for b in range(int(dur / bt) + 1):
-        acc = accordi[(b // 4) % 4]; t = b * bt
-        metti(cassa, t); metti(piatto, t + bt / 2)
-        if b % 2 == 0: metti(nota(acc[0] - 12, .5, .3, True), t)
-        metti(nota(acc[0] - 12, .3, .2, False), t + bt / 2)
-        for k in range(2):
-            metti(nota(acc[(b * 2 + k * 3) % 4] + 12, .6, .16, False), t + k * bt / 2)
-        if b % 4 in (0, 3):
-            for m in acc: metti(nota(m, .8, .09, True), t + (bt / 2 if b % 4 == 3 else 0))
+        acc = accordi[(b // 4) % 4]; t = b * bt; metti(cassa, t, .85); metti(hat, t + bt / 2)
+        if b % 2: metti(clap, t)
+        for k, v in ((.25, .22), (.5, .3), (.75, .24)): metti(nota(acc[0] - 24, .2, 7, 4), t + k * bt, v)
+        for k in range(2): metti(nota(acc[riff[(b * 2 + k) % 8]] + 12, .4, 8, 5), t + k * bt / 2 + (.03 if k else 0), .11)
+        if b % 4 == 0 or b % 4 == 2:
+            for m in acc: metti(nota(m, .5, 6, 3), t + bt / 2, .06)
     return out[:n]
 
 
@@ -218,8 +248,12 @@ def mixa(scene, con_musica, percorso):
         m = musica(tot); passo = SR // 20
         liv = np.array([np.abs(voce[i:i + passo]).max() for i in range(0, n, passo)])
         liv = np.convolve(liv > .03, np.ones(9) / 9, "same")            # la musica si abbassa sotto la voce
-        g = np.interp(np.arange(n), np.arange(len(liv)) * passo, .5 - .33 * liv)
+        g = np.interp(np.arange(n), np.arange(len(liv)) * passo, .5 - .3 * liv)
         coda = np.minimum(1, (n - np.arange(n)) / (SR * 1.2))
+        q = 0
+        for S in scene:                          # nella parte seria la musica resta appena in sottofondo
+            i, q = int(q * SR), q + S["durata"]
+            if S.get("serio"): g[i:int(q * SR)] *= .3
         mix = mix + m * g * coda * .55
     rms = float(np.sqrt(np.mean(mix ** 2))) or 1
     mix = .93 * np.tanh(mix * min(4, .15 / max(rms, 1e-4)))   # volume simile agli altri video social
