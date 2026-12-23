@@ -32,7 +32,7 @@ CATEGORIE = [  # (illustrazione, etichetta, quanto e adatta ai ragazzi, parole)
     ("citta", "IN CITTÀ", .3, "scuol student parco porto piazza quartiere"),
 ]
 CURIOSE = "record scop segret incredibil gratis prim unic mister leggendar sorpres perch mai impazzi strano curios milion fan magi"
-PESANTI = re.compile(r"\b(mort[oaie]|morire|muore|uccis|omicid|femminicid|arrest|tribunale|indag|incendi|rogo\b|incident|investit|ferit|guerra|attacch|attaccat|"
+PESANTI = re.compile(r"\b(drone\b|droni\b|abbatt|spazio aereo|militar|missil|esercit|armi\b|nuclear|mort[oaie]|morire|muore|uccis|omicid|femminicid|arrest|tribunale|indag|incendi|rogo\b|incident|investit|ferit|guerra|attacch|attaccat|"
     r"attentat|esplo[sd]|govern|manovra|bilancio|ministr|parlament|senato|partito|pd\b|fdi\b|lega\b|meloni|trump|putin|schlein|sindaco|assessor|consiglio|regione|"
     r"region[ie]\b|scioper|licenzi|crisi|truff|drog|denunc|malat|tumor|cancro|infez|sintom|vaccin|strage|mafi|croll|terremot|alluvion|smog|tass[ae]\b|"
     r"elezion|violenz|condann|carabinier|polizia|procura|addio|lutto|funeral|cordoglio|eredita|hacker|infettat|sequestr|estorsion|sfrutt|"
@@ -247,6 +247,8 @@ def valuta_seria(g, adesso, soglia):
     tutto = piatto(" ".join(f"{n.titolo} {n.testo}" for n in g))
     if not g or MAI.search(tutto):
         return None
+    if 2 * sum(bool(PESANTI.search(piatto(n.titolo))) for n in g) < len(g):
+        return None                             # una parola pesante di passaggio non fa una notizia seria
     s = type("Storia", (), {})()
     s.seria, s.articoli, s.fonti = True, sorted(g, key=lambda n: n.data, reverse=True), sorted({n.fonte for n in g})
     if len(s.fonti) < 2:
@@ -274,7 +276,7 @@ def valuta(g, adesso):
     s.articoli = sorted(g, key=lambda n: n.data, reverse=True)
     tit = piatto(" . ".join(n.titolo for n in g)); tutto = piatto(" ".join(f"{n.titolo} {n.testo} {n.cat}" for n in g))
     c = categoria(tit, tutto)
-    if not c or PESANTI.search(tutto) or MAI.search(tutto):
+    if not c or PESANTI.search(tit) or GRAVI.search(tutto) or MAI.search(tutto) or len(set(PESANTI.findall(tutto))) >= 2:
         return None
     s.cat, s.etichetta, base = c
     s.fonti = sorted({n.fonte for n in g})
@@ -284,6 +286,7 @@ def valuta(g, adesso):
     s.materiale = attuali((s.scelta.esteso if len(s.scelta.esteso) > len(s.scelta.testo) else s.scelta.testo), s.scelta, adesso)[:480]
     ore = (adesso - s.articoli[0].data).total_seconds() / 3600
     s.punti = base + min(2.1, .7 * sum(presente(p, tit) for p in CURIOSE.split())) + .8 * (len(s.fonti) - 1) + max(0, 1 - ore / 48)
+    s.punti -= .9 * bool(re.search(r"\b(quali sono|top \d+|i migliori|le migliori|migliori del|classifica|le \d+ piu grandi)", tit))   # elenchi: poco da raccontare
     s.punti -= 1 * bool(re.search(r"[“«\"]", s.titolo)) + .8 * (len(s.materiale) < 60)
     return s
 
