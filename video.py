@@ -4,6 +4,7 @@ from pathlib import Path
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from disegni import *
+import stili
 
 TEMA = {"rimini": dict(ombrelloni=(CORALLO, MARE, SOLE), grande=(SOLE, BIANCO), passaggio=(CORALLO, BIANCO), forte=CORALLO, fine=(CORALLO, SOLE)),
         "italia": dict(ombrelloni=(TRICOLORE[0], INK, TRICOLORE[1]), grande=(TRICOLORE[0], BIANCO), passaggio=(TRICOLORE[0], TRICOLORE[1]), forte=TRICOLORE[1], fine=(TRICOLORE[0], TRICOLORE[1])),
@@ -18,21 +19,38 @@ FT = {"t": "Anton-Regular.ttf", "b": "FiraSans-Bold.ttf", "m": "FiraSans-Medium.
 _c = {}
 
 
+CAP = .86                               # altezza delle maiuscole di Anton: gli altri caratteri si adeguano
+
+
+def _carattere():
+    return stili.oggi.get("carattere", ("Anton-Regular.ttf", 1))
+
+
 def font(k, d):
-    return _c.setdefault((k, d), ImageFont.truetype(str(QUI / "font" / FT[k]), d))
-
-
-def scritta(testo, k, d, colore):
-    """Testo come superficie cairo, con le sue misure (in cache)."""
-    key = (testo, k, d, colore)
+    if k != "t": return _c.setdefault((k, d), ImageFont.truetype(str(QUI / "font" / FT[k]), d))
+    nome, q = _carattere(); key = ("t", d, nome)
     if key not in _c:
-        f = font(k, d); w = math.ceil(f.getlength(testo)) + 8; asc, desc = f.getmetrics(); h = asc + desc
-        im = Image.new("L", (w, h)); ImageDraw.Draw(im).text((4, 0), testo, 255, font=f)
-        a = np.asarray(im, np.float32)[..., None] / 255
-        r, g, b = rgb(colore); px = (np.concatenate([a * b, a * g, a * r, a], 2) * 255).astype(np.uint8)
-        px = np.ascontiguousarray(px)
-        _c[key] = (cairo.ImageSurface.create_for_data(px, cairo.FORMAT_ARGB32, w, h, w * 4), w - 8, h, px)
+        p = str(QUI / "font" / nome); alto = _c.setdefault(("cap", nome), -ImageFont.truetype(p, 400).getbbox("H", anchor="ls")[1] / 400)
+        _c[key] = ImageFont.truetype(p, max(8, round(d * CAP * q / alto)))
     return _c[key]
+
+
+def scritta(testo, k, d, colore, bordo=0):
+    """Testo come superficie cairo, con le sue misure (in cache)."""
+    rgbv = rgb(colore); key = (testo, k, d, rgbv, bordo, _carattere()[0] if k == "t" else 0)
+    if key not in _c:
+        f = font(k, d); w = math.ceil(f.getlength(testo)) + 8
+        if k == "t": h = round(d * 1.505); base = round(d * (1.176 - CAP / 2) - f.getbbox("H", anchor="ls")[1] / 2)     # maiuscole sempre centrate allo stesso posto
+        else: asc, desc = f.getmetrics(); h = asc + desc; base = asc
+        im = Image.new("L", (w + 2 * bordo, h + 2 * bordo)); ImageDraw.Draw(im).text((4 + bordo, base + bordo), testo, 255, font=f, anchor="ls", stroke_width=bordo)
+        a = np.asarray(im, np.float32)[..., None] / 255; r, g, b = rgbv
+        px = np.ascontiguousarray((np.concatenate([a * b, a * g, a * r, a], 2) * 255).astype(np.uint8))
+        _c[key] = (cairo.ImageSurface.create_for_data(px, cairo.FORMAT_ARGB32, w + 2 * bordo, h + 2 * bordo, (w + 2 * bordo) * 4), w - 8, h, px)
+    return _c[key]
+
+
+def posa_bordo(c, testo, d, colore, largo, x, y):
+    sup = scritta(testo, "t", d, colore, largo)[0]; c.set_source_surface(sup, x - 4 - largo, y - largo); c.paint()
 
 
 def posa(c, testo, k, d, colore, x, y, a=1.0, s=1.0, centro=False):
@@ -94,7 +112,9 @@ def posa_emoji(c, e, x, y, lato, rot=0, a=1):
 
 def adesivo(c, testo, x, y, d, sfondo, inchiostro, rot=0, s=1, centro=False):
     if s <= 0: return
-    _, w, h, _ = scritta(testo, "t", d, inchiostro); L = w + d * .7
+    _, w, h, _ = scritta(testo, "t", d, inchiostro)
+    if w > 880 - d * .7: d = int(d * (880 - d * .7) / w); _, w, h, _ = scritta(testo, "t", d, inchiostro)
+    L = w + d * .7
     c.save(); c.translate(x + (0 if centro else L / 2), y); c.rotate(rot); c.scale(s, s)
     rett(c, -L / 2 + 9, -d * .72 + 10, L, d * 1.44, INK, .35); rett(c, -L / 2, -d * .72, L, d * 1.44, sfondo)
     posa(c, testo, "t", d, inchiostro, 0, -h / 2 - d * .02, centro=True); c.restore()
@@ -124,37 +144,108 @@ def karaoke(c, S, t, cy, massimo=136, larg=920):
             righe.append((r, x))
             if len(righe) <= 2 and max(q for _, q in righe) <= larg: break
         S["impag"][n] = (righe, d)
-    righe, d = S["impag"][n]; e = molla((t - g[0][1] + .04) / .16); alt = d * 1.3; y0 = cy - alt * len(righe) / 2
-    c.save(); c.translate(540, cy); c.scale(.8 + .2 * e, .8 + .2 * e); c.translate(-540, -cy)
+    righe, d = S["impag"][n]; modo = "riquadro" if S.get("serio") else stili.oggi.get("scritte", "riquadro"); alt = d * 1.3; y0 = cy - alt * len(righe) / 2; dt = t - g[0][1] + .04; e = molla(dt / .16)
+    c.save(); c.translate(540, cy)
+    if modo == "timbro": q = 1 + .9 * max(0, 1 - dt / .1); c.rotate(-.035 if n % 2 else .03); c.scale(q, q)
+    elif modo == "sottolinea": c.translate(0, 70 * (1 - min(1, dt / .14)) ** 2)
+    elif modo != "onda": c.scale(.8 + .2 * e, .8 + .2 * e)
+    c.translate(-540, -cy)
     for k, (r, tot) in enumerate(righe):
         for i, x, w in r:
-            X, Y = 540 - tot / 2 + x, y0 + k * alt; attiva = g[i][1] <= t + .02 and (i + 1 == len(g) or t + .02 < g[i + 1][1])
-            if attiva: rett(c, X - d * .1, Y + d * .14, w + d * .2, d * 1.2, "#5FE0CE" if len(g[i]) > 2 and g[i][2] == "U" else SOLE)
-            elif "ombra" in S: posa(c, testi[i], "t", d, INK, X + 6, Y + 7, .8)
-            posa(c, testi[i], "t", d, INK if attiva else BIANCO, X, Y)
+            X, Y = 540 - tot / 2 + x, y0 + k * alt; attiva = g[i][1] <= t + .02 and (i + 1 == len(g) or t + .02 < g[i + 1][1]); luce = "#5FE0CE" if len(g[i]) > 2 and g[i][2] == "U" else SOLE; detta = g[i][1] <= t + .02
+            if modo == "riquadro":
+                if attiva: rett(c, X - d * .1, Y + d * .14, w + d * .2, d * 1.2, luce)
+                posa(c, testi[i], "t", d, INK if attiva else BIANCO, X, Y)
+            elif modo == "contorno":
+                s = 1.1 if attiva else 1; c.save(); c.translate(X + w / 2, Y + d * .75); c.scale(s, s); c.translate(-X - w / 2, -Y - d * .75); posa_bordo(c, testi[i], d, INK, max(6, d // 9), X, Y); posa(c, testi[i], "t", d, luce if attiva else BIANCO, X, Y); c.restore()
+            elif modo == "sottolinea":
+                if detta:
+                    q = min(1, (t + .02 - g[i][1]) / .12); rett(c, X - 4, Y + d * 1.24, (w + 8) * q, d * .13, luce if attiva else CORALLO)
+                posa(c, testi[i], "t", d, luce if attiva else BIANCO, X, Y)
+            elif modo == "onda":
+                q = molla((t + .04 - g[i][1]) / .16); posa(c, testi[i], "t", d, INK, X + 7, Y + 8 - 12 * math.sin(t * 6 + i * 1.1), .6 if detta else 0); posa(c, testi[i], "t", d, luce if attiva else BIANCO, X, Y - 12 * math.sin(t * 6 + i * 1.1), 1 if detta else .28, .85 + .15 * q)
+            else:
+                rett(c, X - d * .13, Y + d * .14, w + d * .26, d * 1.2, luce if attiva else BIANCO); posa(c, testi[i], "t", d, INK, X, Y)
+    c.restore()
+
+
+def bordo_su(c, x):
+    """Profilo del pannello delle scritte, in pixel verso l'alto."""
+    b = stili.oggi.get("bordo", "dritto")
+    return {"dritto": 0, "onde": 20 + 20 * math.sin(x / 74), "zigzag": 44 * abs((x / 90) % 2 - 1), "diagonale": 62 * x / W, "tendone": 0, "gradini": 24 * (int(x / 135) % 3)}[b]
+
+
+def pannello(c, colore):
+    b = stili.oggi.get("bordo", "dritto"); y = 1180
+    if stili.oggi and stili.oggi["tavolozza"][0] != "riviera":          # fondo profondo, preso dai colori del giorno
+        q = {"#2A1650": .08, "#0B4A57": .5}.get(colore, (.1, .32, .52)[int(colore[1:], 16) % 3]); a, m = rgb(INK), rgb(MARE); c.set_source_rgba(*[x * (1 - q) + z * q for x, z in zip(a, m)], 1)
+    else: col(c, colore)
+    c.move_to(0, H); passo = 1 if b == "gradini" else 10
+    for x in range(0, W + 1, passo): c.line_to(x, y - bordo_su(c, x))
+    c.line_to(W, H); c.close_path(); c.fill()
+    if b == "tendone":
+        for i in range(9):
+            col(c, CORALLO if i % 2 else BIANCO); X = i * 120; c.move_to(X, y - 36); c.line_to(X + 120, y - 36); c.line_to(X + 120, y + 8); c.arc(X + 60, y + 8, 60, 0, math.pi); c.close_path(); c.fill()
+
+
+def con_stile(c, t, disegna, calmo=False):
+    """Disegna l'illustrazione (dentro 1080x1185) con la tecnica del giorno."""
+    k = "piatto" if calmo else stili.oggi.get("tecnica", "piatto")
+    if k == "pixel":
+        q = 9; s = _c.setdefault("pixel", cairo.ImageSurface(cairo.FORMAT_RGB24, W // q, 1188 // q)); p = stili.Penna(s); p.set_antialias(cairo.ANTIALIAS_NONE); p.scale(1 / q, 1 / q); disegna(p); s.flush()
+        c.save(); c.rectangle(0, 0, W, 1185); c.clip(); c.scale(q, q); c.set_source_surface(s, 0, 0); c.get_source().set_filter(cairo.FILTER_NEAREST); c.paint(); c.restore(); return
+    c.save(); c.rectangle(0, 0, W, 1185); c.clip()
+    if hasattr(c, "colore"): c.tecnica, c.tempo = k, t
+    disegna(c)
+    if hasattr(c, "colore"): c.tecnica = None
+    if k in ("fumetto", "inchiostro", "carta", "vetrata"):
+        if ("trama", k) not in _c:                           # retino, grana della carta o luce del vetro
+            s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, 1185); p = cairo.Context(s); R = Random(1)
+            if k in ("fumetto", "inchiostro"):
+                for j in range(75):
+                    for i in range(70): p.arc(i * 16 + (j % 2) * 8, j * 16, 1.2 + 3.6 * max(0, (j - 25) / 50), 0, 7); p.close_path(); p.new_sub_path()
+                p.set_source_rgba(0, 0, 0, .13); p.fill()
+            elif k == "carta":
+                for _ in range(2600): p.rectangle(R.randint(0, W), R.randint(0, 1185), R.randint(2, 26), 1.5); p.set_source_rgba(*([1] * 3 if R.random() < .5 else [0] * 3), .07); p.fill()
+            else:
+                for i in range(5): x = i * 300 - 200; p.move_to(x, 0); p.line_to(x + 90, 0); p.line_to(x + 500, 1185); p.line_to(x + 360, 1185); p.close_path(); p.set_source_rgba(1, 1, 1, .1); p.fill()
+            _c[("trama", k)] = s
+        c.set_source_surface(_c[("trama", k)], 0, 0); c.paint()
     c.restore()
 
 
 def camera(c, S, t, disegno, base=1.33):
-    """Illustrazione a tutto campo con zoom a scatto a ogni nuova frase."""
-    ultimo = max([f for f in S["frasi"] if f <= t], default=0); k = sum(f <= t for f in S["frasi"])
-    z = base * (1 + .012 * t) if S.get("serio") else base * (1 + .012 * t + .10 * math.exp(-(t - ultimo) * 7)) + (.09 if k % 2 == 0 else 0)
-    c.save(); c.rectangle(0, 0, W, 1185); c.clip(); c.translate(540, 1180); c.scale(z, z); c.translate(-540, -ORIZ - 6); SCENE[disegno](c, t + S.get("sfasa", 0)); c.restore()
-    if z * ORIZ < 1180: rett(c, 0, 0, W, 1, INK)
+    """Illustrazione a tutto campo, mossa nel modo del giorno a ogni nuova frase."""
+    serio = S.get("serio"); ultimo = max([f for f in S["frasi"] if f <= t], default=0); k = sum(f <= t for f in S["frasi"]); u = t - ultimo; m = "deriva" if serio else stili.oggi.get("moto", "colpo"); segno = 1 if k % 2 else -1
+    z, dx, dy, r, sy, td = base * (1 + .012 * t), 0, 0, 0, 1, t
+    if m == "colpo": z += base * .10 * math.exp(-u * 7) + (.09 if k % 2 == 0 else 0)
+    elif m == "altalena": z *= 1.12; r = .045 * segno * (1 - math.exp(-u * 6)) + .02 * math.sin(t * 2.4)
+    elif m == "scatto": z *= 1.05 + (.16 if k % 2 == 0 else 0); td = int(t * 8) / 8; dx = 7 * math.sin(int(t * 8) * 2.1); dy = -5 * abs(math.cos(int(t * 8) * 1.7))       # passo uno, come l'animazione a scatti
+    elif m == "molleggio": q = math.exp(-u * 5) * math.cos(u * 22); sy = 1 + .11 * q; z *= 1.09 - .05 * q
+    elif not serio: z *= 1.14; dx = 78 * segno * min(1, u / 2.5) - 39 * segno
+    mirror = -1 if stili.oggi.get("specchio") and disegno != "economia" else 1
+
+    def disegna(p):
+        p.translate(540 + dx, 1188 + dy); p.rotate(r); p.scale(z * mirror, z * sy); p.translate(-540, -ORIZ - 6)
+        if r: rett(p, -400, -300, W + 800, 330, "#8FD0CB")
+        SCENE[disegno](p, td + S.get("sfasa", 0))
+    con_stile(c, td, disegna, serio)
 
 
 def scena_apertura(c, S, t):
-    n = int(t / .55) % len(S["disegni"]); camera(c, dict(frasi=[int(t / .55) * .55]), t, S["disegni"][n]); rett(c, 0, 1180, W, H - 1180, PANNELLO[S["disegni"][n]])
+    n = int(t / .55) % len(S["disegni"]); camera(c, dict(frasi=[int(t / .55) * .55]), t, S["disegni"][n]); pannello(c, PANNELLO[S["disegni"][n]])
     adesivo(c, S["canale"], 540, 1180, 92, SOLE, INK, -.035, molla((t + .12) / .3), True); karaoke(c, S, t, 1430, 130)
 
 
 def scena_storia(c, S, t):
-    camera(c, S, t, S["disegno"]); rett(c, 0, 1180, W, H - 1180, PANNELLO[S["disegno"]])
+    camera(c, S, t, S["disegno"]); pannello(c, PANNELLO[S["disegno"]])
     if S["emoji"]:
         R = Random(S["numero"])
-        for i in range(9):                    # pioggia di emoji all'inizio
-            f = (t - .06 * i) / 1.25
-            if 0 < f < 1: posa_emoji(c, S["emoji"], R.randint(80, 1000), 1180 - 1250 * f + 420 * f * f, 130, (R.random() - .5) * 2 + t, 1 - f ** 4)
+        for i in range(12):                   # entrata delle emoji, diversa ogni giorno
+            f = (t - .05 * i) / 1.25; x0, giro, E = R.randint(80, 1000), (R.random() - .5) * 2, stili.oggi.get("entrata", "fontana"); a = i * math.pi / 6
+            if 0 < f < 1:
+                x, y = {"fontana": (x0, 1180 - 1250 * f + 420 * f * f), "esplosione": (540 + 760 * math.sin(f * 1.5) * math.cos(a), 640 + 760 * math.sin(f * 1.5) * math.sin(a)), "pioggia": (x0, -120 + 1300 * f * f), "spirale": (540 + 620 * f * math.cos(a + f * 6), 640 + 620 * f * math.sin(a + f * 6))}[E]
+                if y < 1150: posa_emoji(c, S["emoji"], x, y, 130, giro + t, 1 - f ** 4)
         q = molla((t - 1.0) / .35)
         posa_emoji(c, S["emoji"], 880, 1120 + 10 * math.sin(t * 5), 250 * q, .14 * math.sin(t * 3))
     adesivo(c, S["tag"], 60, 1180, 66, BIANCO, INK, -.03, molla((t - .05) / .3)); adesivo(c, S["canale"], 60, 190, 40, SOLE, INK, 0)
@@ -211,7 +302,12 @@ def studio(c, S, t):
     ride = any(s - .05 <= t < s + .8 for s in S["stacchi"]); f = S.get("bocca"); bocca = float(f[min(len(f) - 1, int(t * FPS))]) if f is not None and len(f) else (.25 + .45 * abs(math.sin(t * 17)) if chi else 0)
     inizio = max([a for a, b, q in S["turni"] if a <= t], default=0); q = molla(min(1, (t - inizio) / .28)); z = 1 + (.10 * q if ultimo else 0); fx = 300 if ultimo == "I" else 790 if ultimo == "U" else 540
     if ride: z += .05 * abs(math.sin(t * 14))
-    c.save(); c.rectangle(0, 0, W, 1185); c.clip(); c.translate(fx, 760); c.scale(z, z); c.translate(-fx, -760)
+    con_stile(c, t, lambda p: _studio(p, S, t, chi, bocca, ride, z, fx)); pannello(c, "#2A1650" if ultimo != "U" else "#0B4A57")
+    return ultimo, ride
+
+
+def _studio(c, S, t, chi, bocca, ride, z, fx):
+    c.translate(fx, 760); c.scale(z, z); c.translate(-fx, -760)
     rett(c, -100, -100, W + 200, 1400, "#4A2C82")
     for i in range(-1, 13): rett(c, i * 96, -100, 48, 1400, "#54359A")
     cerchio(c, 540, 560, 330, "#6A48B4"); cerchio(c, 540, 560, 300, "#7355BC")
@@ -220,8 +316,6 @@ def studio(c, S, t):
     persona(c, 262, 700, bocca if chi == "I" else 0, chi == "I", t); robottino(c, 806, 690, bocca if chi == "U" else 0, chi == "U", ride, t)
     rett(c, -100, 1045, W + 200, 200, "#7B4A2E"); rett(c, -100, 1045, W + 200, 22, "#9A6240")
     for x, s in ((452, -1), (628, 1)): col(c, INK); c.set_line_width(12); c.move_to(x, 1050); c.line_to(x + s * 24, 930); c.stroke(); cerchio(c, x + s * 28, 905, 34, INK); cerchio(c, x + s * 28, 905, 24, "#46557A")
-    c.restore(); rett(c, 0, 1180, W, H - 1180, "#2A1650" if ultimo != "U" else "#0B4A57")
-    return ultimo, ride
 
 
 def scena_intervista(c, S, t):
@@ -273,7 +367,31 @@ def fotogramma(c, S, i, n, prima, ultima):
     c.save(); DISEGNA[S["tipo"]](c, S, i / FPS); c.restore(); k = 0
     if not prima and i < PASS: k = 1 - (i + 1) / PASS
     if not ultima and i >= n - PASS: k = (i - (n - PASS) + 1) / PASS
-    if k > 0: ombrellone(c, 540, 960, 1180 * k ** .8, k * 1.6, TEMA[S["zona"]]["passaggio"][0], BIANCO, False)
+    if k > 0: transizione(c, k, TEMA[S["zona"]]["passaggio"][0])
+
+
+def transizione(c, k, colore):
+    m = stili.oggi.get("transizione", "ombrellone"); q = k ** .8
+    if m == "ombrellone": ombrellone(c, 540, 960, 1180 * q, k * 1.6, colore, BIANCO, False)
+    elif m == "cerchio":
+        for r, x in ((1180, colore), (930, BIANCO), (680, colore)): cerchio(c, 540, 960, min(r, 1180 * q) if r < 1180 else 1180 * q, x)
+        if k >= 1: cerchio(c, 540, 960, 420, BIANCO)
+    elif m == "strisce":
+        for i in range(8): h = 240 * min(1, q * 1.3); rett(c, 0, i * 240 + 120 - h / 2, W, h + 1, colore if i % 2 else SOLE)
+    elif m == "mattoncini":
+        for i in range(6):
+            for j in range(11):
+                if ((i * 7 + j * 13) % 17) / 17 < k * 1.05: rett(c, i * 180, j * 180, 181, 181, [colore, SOLE, BIANCO][(i + j) % 3])
+    elif m == "sipario":
+        for i in range(6): w = 90 * q; rett(c, i * w, 0, w + 1, H, colore if i % 2 else INK); rett(c, W - (i + 1) * w, 0, w + 1, H, colore if i % 2 else INK)
+    elif m == "diagonale":
+        for x, z in ((SOLE, 0), (colore, .12)):
+            p = max(0, q * 1.12 - z) * (W + 900); col(c, x); c.move_to(-900, H); c.line_to(-900 + p, H); c.line_to(p, 0); c.line_to(-900, 0); c.close_path(); c.fill()
+    else:
+        for r, x in ((3000 * q, colore), (2000 * q, SOLE)):
+            col(c, x); c.new_path()
+            for i in range(10): a = i * math.pi / 5 + k; s = r if i % 2 == 0 else r * .5; c.line_to(540 + s * math.cos(a), 960 + s * math.sin(a))
+            c.close_path(); c.fill()
 
 
 def ffmpeg():
@@ -295,7 +413,7 @@ def leggi_audio(p):
 
 def musica(dur):
     """Base dance originale generata al volo: nessun problema di diritti."""
-    n = int(dur * SR); out = np.zeros(n + SR * 3, np.float32); bt = .5; rng = np.random.default_rng(7); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    n = int(dur * SR); out = np.zeros(n + SR * 3, np.float32); stile = stili.oggi.get("ritmo", "dance"); bt = {"dance": .5, "funk": .56, "lofi": .68, "ska": .42}[stile]; rng = np.random.default_rng(7); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
     def metti(a, t, v=1):
         i = int(t * SR); a = a[:max(0, len(out) - i)]; out[i:i + len(a)] += v * a
@@ -308,8 +426,13 @@ def musica(dur):
     x = np.arange(int(.16 * SR)) / SR; r = np.diff(rng.normal(size=len(x) + 1)); clap = (.3 * r * (np.exp(-x * 30) + .6 * np.exp(-np.abs(x - .018) * 160))).astype(np.float32)
     x = np.arange(int(.06 * SR)) / SR; hat = (.12 * np.diff(rng.normal(size=len(x) + 1)) * np.exp(-x * 70)).astype(np.float32)
     accordi = [(57, 60, 64, 67), (53, 57, 60, 64), (48, 52, 55, 59), (55, 59, 62, 64)]; riff = (3, 2, 1, 2, 3, 1, 2, 0)
+    accordi = {"dance": accordi, "funk": [(50, 53, 57, 60), (55, 59, 62, 65), (50, 53, 57, 60), (57, 61, 64, 67)], "lofi": [(53, 57, 60, 64), (52, 55, 59, 62), (50, 53, 57, 60), (48, 52, 55, 59)], "ska": [(48, 52, 55, 60), (53, 57, 60, 65), (55, 59, 62, 67), (48, 52, 55, 60)]}[stile]
     for b in range(int(dur / bt) + 1):
-        acc = accordi[(b // 4) % 4]; t = b * bt; metti(cassa, t, .85); metti(hat, t + bt / 2)
+        acc = accordi[(b // 4) % 4]; t = b * bt; metti(hat, t + bt * (.62 if stile == "lofi" else .5))
+        if stile in ("dance", "ska") or b % 4 in (0, 2): metti(cassa, t, .85)
+        if stile == "funk" and b % 4 == 2: metti(cassa, t + bt * .75, .6)
+        if stile == "ska":
+            for m in acc: metti(nota(m + 12, .12, 16, 5), t + bt / 2, .12)
         if b % 2: metti(clap, t)
         for k, v in ((.25, .22), (.5, .3), (.75, .24)): metti(nota(acc[0] - 24, .2, 7, 4), t + k * bt, v)
         for k in range(2): metti(nota(acc[riff[(b * 2 + k) % 8]] + 12, .4, 8, 5), t + k * bt / 2 + (.03 if k else 0), .11)
@@ -361,9 +484,9 @@ def crea(scene, uscita, tmp, con_musica=True, avanza=lambda q: None):
     wav, parz = Path(tmp) / "audio.wav", Path(tmp) / "video.mp4"
     mixa(scene, con_musica, wav)
     p = subprocess.Popen([ffmpeg(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav),
-                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "3500k", "-bufsize", "7000k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                           "-shortest", "-movflags", "+faststart", str(parz)], stdin=subprocess.PIPE, **NASCOSTO)
-    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sup); tot = sum(round(S["durata"] * FPS) for S in scene); fatti = 0
+    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = stili.Penna(sup); tot = sum(round(S["durata"] * FPS) for S in scene); fatti = 0
     for k, S in enumerate(scene):
         n = round(S["durata"] * FPS)
         for i in range(n):
@@ -376,5 +499,5 @@ def crea(scene, uscita, tmp, con_musica=True, avanza=lambda q: None):
 
 
 def anteprima(S, t, percorso):
-    prepara(S); sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sup)
+    prepara(S); sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = stili.Penna(sup)
     DISEGNA[S["tipo"]](c, S, t); sup.write_to_png(str(percorso))

@@ -8,6 +8,7 @@ sys.path.insert(0, str(QUI))
 import notizie as N
 import scrittore as S
 import varieta as A
+import stili
 import video as V
 
 GIORNI = "lunedì martedì mercoledì giovedì venerdì sabato domenica".split()
@@ -133,6 +134,7 @@ def crea_zona(zona, cfg, storico, uscita, scaricatore=N.scarica, adesso=None):
     scelte, gancio, domanda, ia = S.scrivi(cand, cfg, zona, log)
     log("GANCIO: " + gancio)
     for x in scelte: log(f"  [{x['tag']}] " + " / ".join(x["battute"]))
+    aspetto(zona, oggi)
     with tempfile.TemporaryDirectory() as tmp:
         voce = Voce(cfg, tmp); scene = copione(scelte, gancio, domanda, cfg, zona, voce)
         log(f"Creo il video ({sum(x['durata'] for x in scene):.0f} secondi, voce: {voce.usata})")
@@ -165,6 +167,10 @@ def dati_base(oggi, adesso):
     return dict(giorno=f"{oggi:%Y-%m-%d}", data=f"{GIORNI[oggi.weekday()]} {oggi.day} {MESI[oggi.month - 1]}", ora=f"{oggi:%H:%M}", versione=int(adesso.timestamp()))
 
 
+def aspetto(nome, oggi):
+    s = stili.imposta(oggi.date(), nome); log("Aspetto di oggi: " + ", ".join([s["tecnica"], s["tavolozza"][0], s["carattere"][0][:-4], s["scritte"], s["bordo"], s["moto"], s["transizione"], s["ritmo"]]))
+
+
 def salva(nome, scene, cfg, uscita, tmp, quando="0.5"):
     log(f"Creo il video ({sum(x['durata'] for x in scene):.0f} secondi)"); V.crea(scene, uscita / f"{nome}.mp4", tmp, cfg["musica"])
     subprocess.run([V.ffmpeg(), "-y", "-v", "error", "-ss", quando, "-i", str(uscita / f"{nome}.mp4"), "-frames:v", "1", "-vf", "scale=720:-1", "-q:v", "4", str(uscita / f"{nome}.jpg")], check=True)
@@ -179,6 +185,7 @@ def crea_curiosita(cfg, storico, uscita, adesso=None, scarica=A.scarica_json):
     log("=== Curiosità: cerco fatti strani e veri")
     fatti, gancio, domanda, nuove = A.curiosita(cfg, oggi, usati_prima(st, g), log, scarica); log(f"GANCIO: {gancio} ({nuove} nuove, {len(fatti) - nuove} di riserva)")
     for x in fatti: log(f"  [{x['tag']}] " + " / ".join(x["battute"]))
+    aspetto("curiosita", oggi)
     with tempfile.TemporaryDirectory() as tmp:
         voce = Voce(cfg, tmp); scene = []; disegni = []
         for x in fatti: disegni.append(VARIANTI.get(x["disegno"], x["disegno"]) if x["disegno"] in disegni else x["disegno"])
@@ -201,6 +208,7 @@ def crea_intervista(cfg, storico, uscita, adesso=None):
     log("=== Intervista a Ugo"); titolo, battute, domanda, tema, nuova = A.intervista(cfg, oggi, usati_prima(st, g), log)
     log(f"TITOLO: {titolo} ({'nuova' if nuova else 'di riserva'})")
     for c, t, s in battute: log(f"  {c}: {t}{' *' if s else ''}")
+    aspetto("intervista", oggi)
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "u").mkdir(); io, ugo = Voce(cfg, tmp), Voce({**cfg, "voce": cfg["voce"] and cfg["voce_ugo"], "tono": "+18Hz"}, Path(tmp) / "u")
         t, audio, parole, turni, stacchi = .35, [], [], [], []

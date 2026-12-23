@@ -1,5 +1,6 @@
 """Illustrazioni animate di Rimini, tutte disegnate dal programma (nessuna foto dei giornali)."""
 import math
+import stili
 from random import Random
 
 INK, MARE, SABBIA, CORALLO, SOLE, BIANCO = "#14233F", "#12808F", "#F4DDB0", "#F0523A", "#FFC02E", "#FFF9EC"
@@ -10,11 +11,11 @@ W, H, ORIZ = 1080, 1920, 880
 
 
 def rgb(h):
-    return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return stili.tinta(h)
 
 
 def col(c, h, a=1):
-    c.set_source_rgba(*rgb(h), a)
+    c.colore(*rgb(h), a) if hasattr(c, "colore") else c.set_source_rgba(*rgb(h), a)
 
 
 def rett(c, x, y, w, h, colore, a=1):
