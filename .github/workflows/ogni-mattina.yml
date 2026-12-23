@@ -1,0 +1,68 @@
+name: Notizie alle 7
+on:
+  schedule:
+    - cron: '37 4 * * *'
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: notizie
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Rome
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - name: Controllo ora italiana
+        id: ora
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          fuso=$(date +%z)
+          vai=si
+          if [ "$CRON" = "37 4 * * *" ] && [ "$fuso" != "+0200" ]; then vai=no; fi
+          if [ "$CRON" = "37 5 * * *" ] && [ "$fuso" != "+0100" ]; then vai=no; fi
+          echo "vai=$vai" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.ora.outputs.vai == 'si'
+      - name: Sistema le cartelle
+        if: steps.ora.outputs.vai == 'si'
+        run: |
+          mkdir -p font sito
+          for f in *.ttf; do if [ -f "$f" ]; then mv "$f" font/; fi; done
+          for f in index.html manifest.json icona.png; do if [ -f "$f" ]; then mv "$f" sito/; fi; done
+          ls font sito
+      - uses: actions/setup-python@v7
+        if: steps.ora.outputs.vai == 'si'
+        with:
+          python-version: '3.13'
+      - name: Componenti
+        if: steps.ora.outputs.vai == 'si'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libcairo2-dev pkg-config
+          pip install -q -r requirements.txt
+      - name: Crea i video
+        if: steps.ora.outputs.vai == 'si'
+        run: python nuvola.py
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.ora.outputs.vai == 'si'
+        with:
+          path: pubblica
+      - id: pubblica
+        if: steps.ora.outputs.vai == 'si'
+        uses: actions/deploy-pages@v5
+      - name: Ricorda le notizie usate
+        if: steps.ora.outputs.vai == 'si'
+        run: |
+          git config user.name "Notizie alle 7"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add storico.json
+          git diff --cached --quiet || (git commit -qm "Notizie usate" && git push -q)
