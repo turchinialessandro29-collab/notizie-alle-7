@@ -19,7 +19,7 @@ Scegli dalla lista le {n} storie che fanno più venire voglia di ascoltare, dive
 - gancio: una frase di massimo 12 parole che incuriosisce anticipando la storia più forte, senza svelarla.
 - battute: 3 o 4 frasi per storia, massimo 14 parole l'una. La prima crea curiosità, poi il fatto spiegato bene, l'ultima è una chiusura simpatica.
 - etichetta: 1-3 parole. emoji: una sola.
-- domanda: una domanda facile e divertente per far commentare, massimo 12 parole, legata a una delle storie.
+- domanda: rivolgiti a chi guarda (tu); una domanda facile e divertente per far commentare, massimo 12 parole, legata a una delle storie.
 REGOLA PIÙ IMPORTANTE: usa solo fatti scritti nel materiale. Non inventare numeri, date, nomi, luoghi o dettagli. Se un dettaglio manca, non dirlo. Scrivi con parole tue, non copiare i titoli.
 Ogni storia deve dire un fatto CONCRETO: chi, cosa e dove, con il nome o il numero che la rende curiosa. Vietate le frasi vuote come "tante sorprese" o "un viaggio nel tempo". Non usare "pazzesco".
 Il gancio deve riguardare una delle storie che hai scelto.
@@ -88,10 +88,18 @@ def fedele(frasi, fonte, seria=False):
     return None
 
 
+CRUDO = re.compile(r"\b(corpo|cadaver|gettat|sangue|colpit|coltell|lucid|violenz|testimon|martell|strangol|bruciat|urla)")
+
+
+def sobrio(t):
+    """Nella notizia seria restano solo i fatti: niente dettagli crudi ne frasi riportate."""
+    return " ".join(f for f in re.split(r"(?<=[.!?])\s+", t) if len(f.split()) >= 6 and not CRUDO.search(piatto(f)) and not re.search(r"[\"“«]|(?<!\w)'", f))
+
+
 def semplice(s):
     """Testo di riserva, senza IA."""
     if s.seria:
-        return dict(storia=s, tag=s.etichetta, emoji="", battute=["Prima, una cosa importante.", pulito(s.titolo)] + ([pulito(s.testo)] if s.testo else []))
+        return dict(storia=s, tag=s.etichetta, emoji="", battute=["Prima, una cosa importante.", pulito(s.titolo)] + ([pulito(sobrio(s.testo))] if sobrio(s.testo) else []))
     corpo = [pulito(s.titolo)] + ([pulito(s.testo)] if s.testo else [])
     return dict(storia=s, tag=s.etichetta, emoji=EMOJI[s.cat], battute=[GANCI[s.cat]] + corpo)
 
@@ -110,7 +118,9 @@ def concreto(battute, fonte):
 def collegato(frase, fonte):
     """Il gancio parla davvero di una delle storie scelte?"""
     base = {p[:5] for p in re.findall(r"[a-z]{5,}", piatto(fonte))}
-    return any(p[:5] in base for p in re.findall(r"[a-z]{5,}", piatto(frase)) if p[:5] not in ("quest", "quell", "stori", "sempr", "davve", "succe", "ancor", "quant", "quand", "propr", "perch", "esist"))
+    vuote = ("quest", "quell", "stori", "sempr", "davve", "succe", "ancor", "quant", "quand", "propr", "perch", "esist", "prese")
+    p = {x[:5] for x in re.findall(r"[a-z]{5,}", piatto(frase))} - (set(vuote) - ({"prese"} if "presep" in piatto(frase) else set()))
+    return bool(p) and len(p & base) * 3 > len(p)
 
 
 def scrivi(tutte, cfg, zona, log):
@@ -142,7 +152,9 @@ def scrivi(tutte, cfg, zona, log):
                 fonte = " ".join(materiale(x["storia"]) for x in scelte); finali = serie + scelte
                 g, d = pulito(r["gancio"]), pulito(r["domanda"])
                 if len(g) > 95 or fedele([g], fonte) or not collegato(g, fonte): log(f"  gancio scartato: {g}"); g = ""
-                if len(d) > 100 or "?" not in d or fedele([d], fonte): d = ""
+                if len(d) > 100 or "?" not in d or fedele([d], fonte) or re.search(r"\bse \w+ss[ie]\b.*rei\b", d.lower()): d = ""
+                for i, x in enumerate(finali):
+                    if any(y["battute"][0] == x["battute"][0] for y in finali[:i]): x["battute"][0] = "E non è finita qui."
                 return finali, g or gancio(luogo, finali), d or domanda(finali), bool(buone)
             except Exception as e:
                 log(f"  risposta non valida ({type(e).__name__}: {str(e)[:100]})")
