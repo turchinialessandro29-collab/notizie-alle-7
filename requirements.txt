@@ -1,0 +1,5 @@
+pillow>=10.1
+numpy>=1.26
+pycairo>=1.26
+imageio-ffmpeg>=0.5
+edge-tts>=7.0

@@ -1,0 +1,31 @@
+NOTIZIE ALLE 7 - MESSA IN FUNZIONE (una volta sola, meglio da PC)
+
+1. Crea un account gratuito su github.com (se non ce l'hai) ed entra.
+2. In alto a destra: "+", "New repository".
+   Nome: notizie-alle-7      Visibilità: Public      Poi "Create repository".
+3. Nella pagina che si apre clicca "uploading an existing file".
+   Trascina TUTTO il contenuto della cartella Notizie-alle-7, compresa la cartella ".github".
+   Quando il caricamento è finito premi "Commit changes".
+4. "Settings", poi "Pages". Alla voce "Source" scegli "GitHub Actions".
+5. "Actions", poi "Notizie alle 7", poi "Run workflow" e conferma. Aspetta il segno verde (qualche minuto).
+
+SUL TELEFONO
+6. Apri   https://TUONOME.github.io/notizie-alle-7/   (al posto di TUONOME metti il tuo nome utente GitHub).
+7. iPhone: Condividi, "Aggiungi alla schermata Home". Android: menu di Chrome, "Aggiungi a schermata Home".
+
+OGNI MATTINA
+Il lavoro parte alle 6:37 per essere pronto verso le 7. GitHub a volte ritarda. Nell'app scegli Rimini o Tutta Italia e premi "Condividi sui social".
+
+PERSONALIZZARE
+Su GitHub apri config.json, matita, modifica, "Commit changes":
+- profilo_social: per esempio "@iltuonome"
+- numero_notizie: da 1 a 5
+- solo_notizie_confermate: true per usare solo fatti riportati da almeno 2 testate
+- voce: "it-IT-DiegoNeural" per la voce maschile, "" per nessuna voce
+- musica: false se vuoi aggiungere un audio di tendenza dal social
+
+SE QUALCOSA NON VA
+In "Actions" apri l'ultima esecuzione con la X rossa, poi "Crea i video": gli errori sono scritti in italiano.
+Se la cartella ".github" non si carica: "Add file", "Create new file", nome
+   .github/workflows/ogni-mattina.yml
+e incolla dentro il contenuto del file omonimo.

@@ -1,0 +1,34 @@
+{
+  "profilo_social": "",
+  "numero_notizie": 3,
+  "solo_notizie_confermate": false,
+  "ore_da_considerare": 26,
+  "voce": "it-IT-IsabellaNeural",
+  "velocita_voce": "+12%",
+  "musica": true,
+  "parole_escluse": ["suicid", "si butta", "si toglie la vita", "si getta", "violenza sessuale", "violenze sessuali", "stupr", "abusi", "pedofil", "prostituzion", "bimbo", "bimba", "bambino morto", "neonat", "minorenn", "su minori", "oroscopo", "almanacco", "necrolog"],
+  "zone": {
+    "rimini": {
+      "luogo": "Rimini", "canale": "RIMINI ALLE 7",
+      "hashtag": "#rimini #riminicity #riviera #romagna #notizie #news",
+      "fonti": [
+        {"nome": "Altarimini", "url": "https://altarimini.it/feed.xml", "locale": true},
+        {"nome": "Chiamami Città", "url": "https://www.chiamamicitta.it/feed/", "locale": true},
+        {"nome": "Chiamami Città", "url": "https://www.chiamamicitta.it/feed/?paged=2", "locale": true},
+        {"nome": "Corriere Romagna", "url": "https://www.corriereromagna.it/rss/home.xml", "locale": false},
+        {"nome": "ANSA", "url": "https://www.ansa.it/emiliaromagna/notizie/emiliaromagna_rss.xml", "locale": false}
+      ]
+    },
+    "italia": {
+      "luogo": "Italia", "canale": "ITALIA ALLE 7",
+      "hashtag": "#italia #notizie #news #attualita #ultimenotizie",
+      "fonti": [
+        {"nome": "ANSA", "url": "https://www.ansa.it/sito/ansait_rss.xml", "locale": true},
+        {"nome": "Sky TG24", "url": "https://tg24.sky.it/rss/tg24.xml", "locale": true},
+        {"nome": "Adnkronos", "url": "https://www.adnkronos.com/RSS_PrimaPagina.xml", "locale": true},
+        {"nome": "Open", "url": "https://www.open.online/feed/", "locale": true},
+        {"nome": "Il Post", "url": "https://www.ilpost.it/feed/", "locale": true}
+      ]
+    }
+  }
+}
