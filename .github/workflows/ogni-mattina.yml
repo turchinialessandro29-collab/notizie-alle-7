@@ -1,8 +1,8 @@
 name: Notizie alle 7
 on:
   schedule:
-    - cron: '17 3 * * *'
-    - cron: '17 4 * * *'
+    - cron: '17 5 * * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,8 +27,8 @@ jobs:
         run: |
           fuso=$(date +%z)
           vai=si
-          if [ "$CRON" = "17 3 * * *" ] && [ "$fuso" != "+0200" ]; then vai=no; fi
-          if [ "$CRON" = "17 4 * * *" ] && [ "$fuso" != "+0100" ]; then vai=no; fi
+          if [ "$CRON" = "17 5 * * *" ] && [ "$fuso" != "+0200" ]; then vai=no; fi
+          if [ "$CRON" = "17 6 * * *" ] && [ "$fuso" != "+0100" ]; then vai=no; fi
           echo "vai=$vai" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.ora.outputs.vai == 'si'
