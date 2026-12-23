@@ -1,0 +1,22 @@
+# Curiosità verificate: si usano solo per riempire i buchi quando un fatto del giorno non supera i controlli.
+# disegno | emoji | etichetta | testo | ricerca per verificare
+animali|🐙|TRE CUORI|Il polpo ha tre cuori e il sangue blu. Quando nuota, uno dei tre si ferma. Per questo preferisce camminare: anche lui odia il cardio.|octopus three hearts
+scienza|🪐|GIORNO INFINITO|Su Venere un giorno dura più di un anno. Fa un giro su se stesso più lentamente di quanto giri attorno al Sole. Un lunedì lì sarebbe insopportabile.|Venus day longer than year
+mondo|🐹|MAI DA SOLA|In Svizzera è vietato tenere una sola cavia. Per la legge è un animale sociale e deve avere compagnia. Trattata meglio di me nel weekend.|Switzerland guinea pig law
+mondo|🐧|PINGUINO GENERALE|Nello zoo di Edimburgo vive un pinguino con il grado di maggior generale. È la mascotte della Guardia reale norvegese. E passa pure in rassegna i soldati.|Nils Olav penguin
+musica|🎹|CONCERTO ETERNO|In Germania c'è un concerto d'organo iniziato nel 2001. Finirà nel 2640. Se arrivi in ritardo, tranquillo.|Halberstadt John Cage organ
+mondo|🏠|AFFITTO RECORD|Ad Augusta, in Germania, c'è un quartiere dove l'affitto costa 88 centesimi. Non al giorno: all'anno. Il prezzo è fermo dal 1521.|Fuggerei rent
+sport|🏃|MARATONA LENTISSIMA|Un giapponese iniziò la maratona olimpica nel 1912 e la finì nel 1967. Tempo ufficiale: più di 54 anni. Ha ancora il record della più lenta.|Shizo Kanakuri
+mondo|🥾|INVASIONE PER SBAGLIO|Nel 2007 circa 170 soldati svizzeri hanno invaso il Liechtenstein. Si erano persi di notte. Quando se ne sono accorti, sono tornati a casa.|Swiss army Liechtenstein 2007
+cibo|🍓|FRUTTA BUGIARDA|Per la botanica la banana è una bacca. La fragola invece no. Tutta la tua vita era una macedonia di bugie.|banana berry strawberry botany
+animali|🟫|CACCA QUADRATA|Il vombato fa la cacca a forma di cubo. La usa per segnare il territorio, e così non rotola via. Ingegneria pura.|wombat cube poop
+gioco|🎴|NINTENDO ANTICA|La Nintendo è nata nel 1889. All'epoca faceva carte da gioco. Super Mario è arrivato quasi un secolo dopo.|Nintendo founded 1889
+scienza|🦈|PRIMA DEGLI ALBERI|Gli squali esistono da prima degli alberi. Hanno visto nascere le foreste. E da allora non hanno mai cambiato faccia seria.|sharks older than trees
+mondo|🦄|ANIMALE NAZIONALE|L'animale nazionale della Scozia è l'unicorno. Non esiste, ma nessuno ha avuto il coraggio di dirglielo.|Scotland national animal unicorn
+cinema|🍫|SANGUE DOLCE|Nella scena della doccia di Psycho, il sangue è sciroppo di cioccolato. In bianco e nero funzionava benissimo. Terrore al cacao.|Psycho chocolate syrup
+scienza|🌇|TRAMONTO BLU|Su Marte i tramonti sono blu. È la polvere finissima nell'aria a fare il trucco. Foto perfetta, ma il segnale è pessimo.|Mars blue sunset
+animali|🐱|NIENTE DOLCE|I gatti non sentono il sapore dolce. Gli manca proprio il recettore. Però il tuo gelato lo rubano lo stesso, per principio.|cats cannot taste sweet
+tech|☕|WEBCAM DEL CAFFÈ|Una delle prime webcam della storia inquadrava una macchinetta del caffè. Era a Cambridge, e serviva a sapere se la caraffa era vuota. Priorità giustissime.|Trojan Room coffee pot
+sport|🪢|TIRO ALLA FUNE|Il tiro alla fune è stato sport olimpico dal 1900 al 1920. Con medaglie vere. Altro che calcetto del giovedì.|tug of war Olympics
+cinema|📸|PAPARAZZI|La parola paparazzi viene da un film di Fellini. Paparazzo era un fotografo della Dolce Vita. Rimini ringrazia.|paparazzi La Dolce Vita
+scienza|⚡|PIÙ CALDO DEL SOLE|Un fulmine scalda l'aria a circa 30.000 gradi. È cinque volte la superficie del Sole. E dura un attimo.|lightning temperature sun

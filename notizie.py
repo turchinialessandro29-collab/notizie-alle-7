@@ -238,7 +238,7 @@ def categoria(tit, tutto):
     conta = lambda parole, t: sum(presente(p, t) for p in parole.split())
     voti = [(2 * conta(p, tit) + .4 * conta(p, tutto), c, e, v) for c, e, v, p in CATEGORIE]
     m = max(voti, key=lambda x: x[0])
-    return m[1:] if m[0] >= .8 else None
+    return m[1:] if m[0] >= .8 else ("citta", "OGGI", .1)   # fatto qualunque ma leggero: entra solo se mancano storie migliori
 
 
 def valuta_seria(g, adesso, soglia):
@@ -291,7 +291,7 @@ def valuta(g, adesso):
     return s
 
 
-def candidate(notizie, cfg, gia_usate=(), adesso=None, quante=5, soglia=3, zona="italia"):
+def candidate(notizie, cfg, gia_usate=(), adesso=None, quante=8, soglia=3, zona="italia"):
     """Le storie leggere migliori e, in testa, al massimo una seria."""
     adesso = adesso or datetime.now(timezone.utc); vecchi, idf = set(gia_usate), peso_idf(notizie)
     gruppi = raggruppa(notizie); testo = lambda g: piatto(" ".join(n.titolo + " " + n.testo for n in g))
@@ -305,10 +305,10 @@ def candidate(notizie, cfg, gia_usate=(), adesso=None, quante=5, soglia=3, zona=
     serie = [s for s in serie if not any(n.link in vecchi for n in s.articoli)][:1]
     storie = sorted(filter(None, (in_zona(valuta(g, adesso)) for g in gruppi)), key=lambda s: -s.punti)
     out, per_cat = [], Counter()
-    for s in storie:
+    for s in storie + storie:                   # al secondo giro si accettano piu storie dello stesso tema
         if len(out) >= quante:
             break
-        if per_cat[s.cat] >= 2 or any(n.link in vecchi for n in s.articoli) or any(somiglianza(a, b, idf) > .3 for x in out for a in x.articoli for b in s.articoli):
+        if s in out or per_cat[s.cat] >= (2 if len(per_cat) and sum(per_cat.values()) < 5 else 3) or any(n.link in vecchi for n in s.articoli) or any(somiglianza(a, b, idf) > .3 for x in out for a in x.articoli for b in s.articoli):
             continue
         out.append(s); per_cat[s.cat] += 1
     return serie + out

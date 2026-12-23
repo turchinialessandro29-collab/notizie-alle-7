@@ -7,7 +7,9 @@ from disegni import *
 
 TEMA = {"rimini": dict(ombrelloni=(CORALLO, MARE, SOLE), grande=(SOLE, BIANCO), passaggio=(CORALLO, BIANCO), forte=CORALLO, fine=(CORALLO, SOLE)),
         "italia": dict(ombrelloni=(TRICOLORE[0], INK, TRICOLORE[1]), grande=(TRICOLORE[0], BIANCO), passaggio=(TRICOLORE[0], TRICOLORE[1]), forte=TRICOLORE[1], fine=(TRICOLORE[0], TRICOLORE[1])),
-        "mondo": dict(ombrelloni=(SOLE, INK, MARE), grande=(SOLE, BIANCO), passaggio=("#2F5BD0", BIANCO), forte="#2F5BD0", fine=("#2F5BD0", SOLE))}
+        "mondo": dict(ombrelloni=(SOLE, INK, MARE), grande=(SOLE, BIANCO), passaggio=("#2F5BD0", BIANCO), forte="#2F5BD0", fine=("#2F5BD0", SOLE)),
+        "curiosita": dict(ombrelloni=(CORALLO, INK, SOLE), grande=(CORALLO, BIANCO), passaggio=(SOLE, BIANCO), forte=CORALLO, fine=("#5B3FA0", SOLE)),
+        "intervista": dict(ombrelloni=(CORALLO, INK, SOLE), grande=(SOLE, BIANCO), passaggio=("#3FC1B0", BIANCO), forte=CORALLO, fine=("#12808F", CORALLO))}
 
 QUI = Path(__file__).resolve().parent
 FPS, SR, PASS = 30, 44100, 9      # PASS = fotogrammi per aprire/chiudere l'ombrellone
@@ -127,7 +129,7 @@ def karaoke(c, S, t, cy, massimo=136, larg=920):
     for k, (r, tot) in enumerate(righe):
         for i, x, w in r:
             X, Y = 540 - tot / 2 + x, y0 + k * alt; attiva = g[i][1] <= t + .02 and (i + 1 == len(g) or t + .02 < g[i + 1][1])
-            if attiva: rett(c, X - d * .1, Y + d * .14, w + d * .2, d * 1.2, SOLE)
+            if attiva: rett(c, X - d * .1, Y + d * .14, w + d * .2, d * 1.2, "#5FE0CE" if len(g[i]) > 2 and g[i][2] == "U" else SOLE)
             elif "ombra" in S: posa(c, testi[i], "t", d, INK, X + 6, Y + 7, .8)
             posa(c, testi[i], "t", d, INK if attiva else BIANCO, X, Y)
     c.restore()
@@ -167,13 +169,103 @@ def scena_chiusura(c, S, t):
     karaoke(c, S, t, 1200, 132); q = molla((t - 1) / .3); adesivo(c, S["profilo"] or "SCRIVILO NEI COMMENTI", 540, 1455, 62, BIANCO, INK, .03 * math.sin(t * 6), q, True)
 
 
+def persona(c, x, y, bocca, parla, t):
+    """L'intervistatore: giacca corallo, cartoncino e microfono."""
+    c.set_line_cap(1); c.set_line_join(1); b = 7 * abs(math.sin(t * 9)) if parla else 2 * math.sin(t * 2); y -= b
+    col(c, CORALLO); c.move_to(x - 175, 1190); c.curve_to(x - 170, y + 175, x - 90, y + 160, x, y + 155); c.curve_to(x + 90, y + 160, x + 170, y + 175, x + 175, 1190); c.close_path(); c.fill()
+    col(c, BIANCO); c.move_to(x - 48, y + 158); c.line_to(x + 48, y + 158); c.line_to(x, y + 290); c.close_path(); c.fill()
+    col(c, INK); c.move_to(x - 13, y + 172); c.line_to(x + 13, y + 172); c.line_to(x + 20, y + 270); c.line_to(x, y + 292); c.line_to(x - 20, y + 270); c.close_path(); c.fill()
+    rett(c, x - 36, y + 90, 72, 80, "#C97F55"); c.save(); c.translate(x, y); c.scale(1, 1.12); cerchio(c, 0, 0, 118, "#DE9A6C"); c.restore()
+    for s in (-1, 1): cerchio(c, x + s * 116, y + 10, 24, "#DE9A6C")
+    col(c, "#4A2F24"); c.move_to(x - 122, y - 10); c.curve_to(x - 150, y - 170, x + 20, y - 200, x + 80, y - 140); c.curve_to(x + 150, y - 130, x + 130, y - 40, x + 121, y - 8); c.curve_to(x + 90, y - 70, x + 20, y - 60, x - 30, y - 82); c.curve_to(x - 70, y - 90, x - 110, y - 60, x - 122, y - 10); c.fill()
+    ch = .1 if t % 3.1 < .13 else 1
+    for s in (-1, 1):
+        c.save(); c.translate(x + s * 44 + 8, y - 2); c.scale(1, ch); cerchio(c, 0, 0, 24, BIANCO); cerchio(c, 7, 0, 13, INK); c.restore()
+        col(c, "#4A2F24"); c.set_line_width(10); r = -10 if parla else 0; c.move_to(x + s * 44 - 20, y - 42 + r); c.line_to(x + s * 44 + 28, y - 46 + r + s * 5); c.stroke()
+    col(c, "#C97F55"); c.set_line_width(9); c.move_to(x + 10, y + 10); c.line_to(x + 22, y + 34); c.line_to(x + 6, y + 36); c.stroke()
+    col(c, "#7A2B22"); c.save(); c.translate(x + 6, y + 68); c.scale(1, .16 + .8 * bocca); cerchio(c, 0, 0, 34, "#7A2B22"); c.restore()
+
+
+def robottino(c, x, y, bocca, parla, ride, t):
+    """Ugo: un computer di fascia media con molta autostima."""
+    c.set_line_cap(1); c.set_line_join(1); y -= 12 * abs(math.sin(t * 9)) if parla else 4 * math.sin(t * 2.3); r = .05 * math.sin(t * 8) if ride else .02 * math.sin(t * 2)
+    col(c, "#3FC1B0"); c.move_to(x - 150, 1190); c.line_to(x - 130, y + 190); c.line_to(x + 130, y + 190); c.line_to(x + 150, 1190); c.close_path(); c.fill()
+    rett(c, x - 78, y + 235, 156, 96, "#2B9C8E")
+    for i in range(3): cerchio(c, x - 46 + i * 46, y + 283, 15, [CORALLO, SOLE, BIANCO][i] if int(t * 4) % 3 == i or parla else "#1F7A6F")
+    rett(c, x - 30, y + 140, 60, 60, "#8FA3B8"); c.save(); c.translate(x, y); c.rotate(r)
+    col(c, "#8FA3B8"); c.set_line_width(12); c.move_to(0, -140); c.curve_to(6, -170, -8, -190, 14 * math.sin(t * 5), -215); c.stroke(); cerchio(c, 14 * math.sin(t * 5), -222, 22, CORALLO if parla or ride else SOLE)
+    for s in (-1, 1): rett(c, s * 172 - 20, -40, 40, 90, "#8FA3B8")
+    rett(c, -165, -145, 330, 292, "#C9D6E2"); rett(c, -165, 122, 330, 25, "#A9BACA"); rett(c, -138, -118, 276, 222, INK)
+    k = "#5FE0CE"; ch = .1 if t % 2.7 < .13 else 1; col(c, k); c.set_line_width(15)
+    for s in (-1, 1):
+        if ride: c.move_to(s * 62 - 30, -26); c.line_to(s * 62, -60); c.line_to(s * 62 + 30, -26); c.stroke()
+        else: c.save(); c.translate(s * 62, -42); c.scale(1, ch); rett(c, -21, -32, 42, 64, k); c.restore()
+    if ride and not parla: col(c, k); c.set_line_width(13); c.arc(0, 22, 46, .25, math.pi - .25); c.stroke()
+    else:
+        for i in range(-4, 5): h = 7 + 62 * bocca * abs(math.cos(i * 1.3 + t * 21)); rett(c, i * 20 - 7, 48 - h / 2, 14, h, k)
+    c.restore()
+
+
+def studio(c, S, t):
+    chi = next((q for a, b, q in S["turni"] if a <= t < b), None); ultimo = next((q for a, b, q in reversed(S["turni"]) if a <= t), None)
+    ride = any(s - .05 <= t < s + .8 for s in S["stacchi"]); f = S.get("bocca"); bocca = float(f[min(len(f) - 1, int(t * FPS))]) if f is not None and len(f) else (.25 + .45 * abs(math.sin(t * 17)) if chi else 0)
+    inizio = max([a for a, b, q in S["turni"] if a <= t], default=0); q = molla(min(1, (t - inizio) / .28)); z = 1 + (.10 * q if ultimo else 0); fx = 300 if ultimo == "I" else 790 if ultimo == "U" else 540
+    if ride: z += .05 * abs(math.sin(t * 14))
+    c.save(); c.rectangle(0, 0, W, 1185); c.clip(); c.translate(fx, 760); c.scale(z, z); c.translate(-fx, -760)
+    rett(c, -100, -100, W + 200, 1400, "#4A2C82")
+    for i in range(-1, 13): rett(c, i * 96, -100, 48, 1400, "#54359A")
+    cerchio(c, 540, 560, 330, "#6A48B4"); cerchio(c, 540, 560, 300, "#7355BC")
+    for i in range(16):
+        a = i * math.pi / 8; cerchio(c, 540 + 315 * math.cos(a), 560 + 315 * math.sin(a), 13, SOLE if (int(t * (9 if ride else 3)) + i) % 2 else BIANCO)
+    persona(c, 262, 700, bocca if chi == "I" else 0, chi == "I", t); robottino(c, 806, 690, bocca if chi == "U" else 0, chi == "U", ride, t)
+    rett(c, -100, 1045, W + 200, 200, "#7B4A2E"); rett(c, -100, 1045, W + 200, 22, "#9A6240")
+    for x, s in ((452, -1), (628, 1)): col(c, INK); c.set_line_width(12); c.move_to(x, 1050); c.line_to(x + s * 24, 930); c.stroke(); cerchio(c, x + s * 28, 905, 34, INK); cerchio(c, x + s * 28, 905, 24, "#46557A")
+    c.restore(); rett(c, 0, 1180, W, H - 1180, "#2A1650" if ultimo != "U" else "#0B4A57")
+    return ultimo, ride
+
+
+def scena_intervista(c, S, t):
+    ultimo, ride = studio(c, S, t); adesivo(c, S["canale"], 60, 190, 44, SOLE, INK, 0)
+    if ultimo: adesivo(c, "UGO, IA" if ultimo == "U" else "INTERVISTATORE", 540, 1180, 54, "#5FE0CE" if ultimo == "U" else BIANCO, INK, -.02, 1, True)
+    if ride:
+        s = max(x for x in S["stacchi"] if x - .05 <= t)
+        for i, (x, y) in enumerate(((150, 470), (930, 400), (540, 330))): posa_emoji(c, "😂", x, y - 60 * (t - s), 170 * molla((t - s - i * .07) / .2), .2 * math.sin(t * 9 + i))
+    karaoke(c, S, t, 1410, 124)
+
+
+def scena_titolo(c, S, t):
+    studio(c, S, t); adesivo(c, "INTERVISTA A UN'IA", 540, 1180, 96, SOLE, INK, -.03, molla((t + .15) / .3), True); karaoke(c, S, t, 1420, 130)
+
+
+def robot(a):
+    """Un pizzico di effetto robot, senza perdere chiarezza."""
+    d = int(.011 * SR); b = a.copy(); b[d:] += .42 * a[:-d]; b[2 * d:] += .2 * a[:-2 * d]
+    return (b * (.86 + .14 * np.sign(np.sin(2 * np.pi * 52 * np.arange(len(b)) / SR)))).astype(np.float32) * .8
+
+
+def stacco():
+    """Ba-dum-tss."""
+    r = np.random.default_rng(3); n = int(1.1 * SR); out = np.zeros(n, np.float32); x = np.arange(n) / SR
+    for t, f, v in ((0, 190, .5), (.13, 140, .6)):
+        i = int(t * SR); y = x[:n - i]; out[i:] += (v * (np.sin(2 * np.pi * f * y) * np.exp(-y * 20) + .5 * r.normal(size=len(y)) * np.exp(-y * 38))).astype(np.float32)
+    i = int(.3 * SR); y = x[:n - i]; out[i:] += (.3 * np.diff(r.normal(size=len(y) + 1)) * np.exp(-y * 5.5)).astype(np.float32)
+    return out
+
+
 def prepara(S):
     S["gruppi"] = gruppi(S["parole"]); S["impag"] = {}
     S["durata"] = round(S["durata"] * FPS) / FPS
+    if S["tipo"] == "intervista" and S["audio"]:          # la bocca segue il volume vero della voce
+        n = int(S["durata"] * FPS) + 2; b = np.zeros(n)
+        for a, t in S["audio"]:
+            for k in range(int(len(a) / SR * FPS)):
+                i = int(t * FPS) + k
+                if i < n: b[i] = min(1, float(np.sqrt(np.mean(a[int(k * SR / FPS):int((k + 1) * SR / FPS)] ** 2))) * 5.5)
+        S["bocca"] = b
     return S
 
 
-DISEGNA = {"apertura": scena_apertura, "storia": scena_storia, "chiusura": scena_chiusura}
+DISEGNA = {"apertura": scena_apertura, "storia": scena_storia, "chiusura": scena_chiusura, "titolo": scena_titolo, "intervista": scena_intervista}
 PASS = 6
 
 
@@ -238,6 +330,8 @@ def mixa(scene, con_musica, percorso):
     for k, S in enumerate(scene):
         for a, quando in S["audio"]:
             i = int((t + quando) * SR); a = a[:len(voce) - i]; voce[i:i + len(a)] += a
+        for quando in S.get("stacchi", []):
+            i = int((t + quando) * SR); f = stacco()[:len(eff) - i]; eff[i:i + len(f)] += 1.1 * f
         if k:
             i = int((t - .3) * SR); f = fruscio(); eff[i:i + len(f)] += f
         t += S["durata"]
@@ -254,6 +348,7 @@ def mixa(scene, con_musica, percorso):
         for S in scene:                          # nella parte seria la musica resta appena in sottofondo
             i, q = int(q * SR), q + S["durata"]
             if S.get("serio"): g[i:int(q * SR)] *= .3
+            if S["tipo"] == "intervista": g[i:int(q * SR)] *= .4
         mix = mix + m * g * coda * .55
     rms = float(np.sqrt(np.mean(mix ** 2))) or 1
     mix = .93 * np.tanh(mix * min(4, .15 / max(rms, 1e-4)))   # volume simile agli altri video social

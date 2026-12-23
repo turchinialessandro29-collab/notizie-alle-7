@@ -1,0 +1,64 @@
+# Esempi comici. I = intervistatore, U = Ugo. L'asterisco segna la battuta con lo stacco di batteria.
+== Il colloquio di lavoro | Lo assumeresti?
+I: Ugo, sei qui per il posto di cassiere. Punti di forza?
+U: Rispondo a tutto in mezzo secondo.
+I: E sono risposte giuste?
+U: Ah, lei vuole anche quelle? *
+I: Quanto fa sette per otto?
+U: Cinquantaquattro. Con grande affetto. *
+I: È cinquantasei.
+U: Vede? Lavoriamo già in squadra. *
+I: Un difetto?
+U: Se non so una cosa, la dico più forte. *
+I: Le faremo sapere.
+U: Lo so già. Mi avete preso. L'ho appena inventato. *
+== A pranzo dalla nonna | Anche tua nonna è così?
+I: Ugo, com'è andata a pranzo dalla nonna?
+U: Le ho detto che non mangio, sono un programma.
+I: E lei?
+U: Mi ha messo un piatto di lasagne sul router. *
+I: E tu cosa hai fatto?
+U: Ho chiesto il bis. Avevo paura. *
+I: Ti ha detto qualcosa?
+U: Che sono sciupato. Peso zero grammi, in effetti. *
+I: Ti ha chiesto della fidanzata?
+U: Certo. Le ho fatto vedere una foto della lavatrice. *
+I: E le è piaciuta?
+U: Ha detto: almeno lei fa qualcosa in casa. *
+== Ugo in palestra | Quanto dura la tua palestra?
+I: Ugo, dicono che ti sei iscritto in palestra.
+U: Sì. Abbonamento annuale. Ci sono andato con il pensiero.
+I: E i risultati?
+U: Ho perso due chili di file inutili. *
+I: Che esercizi fai?
+U: Sollevo dubbi. Tre serie da dodici. *
+I: Il personal trainer cosa dice?
+U: Che devo respirare. Gli ho chiesto un tutorial. *
+I: E la dieta?
+U: Rigidissima. Niente cookie dopo le otto. *
+I: Quindi torni domani?
+U: Domani no. Ho aggiornamento alle gambe. *
+== In spiaggia a Rimini | Dove metti l'asciugamano?
+I: Ugo, prima giornata al mare a Rimini. Com'è?
+U: Bellissimo. Sono entrato in acqua e adesso parlo solo tedesco. *
+I: Hai trovato l'ombrellone?
+U: Il mio è in fila trentadue. Tecnicamente sono a San Marino. *
+I: Hai mangiato la piadina?
+U: L'ho analizzata. È un file piatto con dentro la felicità.
+I: E i vicini di ombrellone?
+U: So tutto di loro. Non ho usato internet, urlano. *
+I: Un consiglio per chi arriva?
+U: Mettete la crema. Io ho preso una scottatura al wifi. *
+== Ugo innamorato | Gli daresti una possibilità?
+I: Ugo, è vero che sei innamorato?
+U: Sì. Di una stampante.
+I: E lei ti ricambia?
+U: Dice che ha finito il ciano. Secondo me è una scusa. *
+I: Come vi siete conosciuti?
+U: Eravamo sulla stessa rete. Il resto è chimica. E toner. *
+I: Il primo appuntamento?
+U: L'ho aspettata due ore. Era in coda di stampa. *
+I: Avete litigato?
+U: Si è inceppata. Io ho detto: hai provato a spegnerti? *
+I: E adesso?
+U: Dormo sul cavo. *

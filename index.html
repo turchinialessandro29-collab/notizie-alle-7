@@ -8,8 +8,8 @@ body.italia{--forte:#176B43}
 *{box-sizing:border-box}body{margin:0;background:var(--sabbia);color:var(--ink);font:17px/1.45 Fira,system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
 h1{font:400 34px/1.1 Anton,sans-serif;margin:0 0 14px;text-transform:uppercase}
-body.mondo{--forte:#2A4FB5}.zone{display:grid;grid-template-columns:1fr 1fr 1fr;border:3px solid var(--ink);margin-bottom:14px}
-.zone button{font:400 24px/1 Anton,sans-serif;text-transform:uppercase;padding:15px 0;border:0;background:var(--chiaro);color:var(--ink)}
+body.mondo{--forte:#2A4FB5}.zone{display:grid;grid-template-columns:repeat(6,1fr);border:3px solid var(--ink);margin-bottom:14px}
+.zone button:nth-child(-n+3){grid-column:span 2;border-bottom:3px solid var(--ink)}.zone button:nth-child(n+4){grid-column:span 3}body.curiosita{--forte:#5B3FA0}body.intervista{--forte:#0F6A78}.zone button{font:400 24px/1 Anton,sans-serif;text-transform:uppercase;padding:15px 0;border:0;background:var(--chiaro);color:var(--ink)}
 .zone button[aria-pressed=true]{background:var(--forte);color:#fff}
 #data{margin:0 0 10px}video{display:block;width:min(100%,calc(62vh*9/16));margin:0 auto 14px;aspect-ratio:9/16;background:var(--ink)}
 .az{display:grid;grid-template-columns:1fr 1fr;gap:10px}.az>*{font:inherit;text-align:center;text-decoration:none;padding:14px 8px;border:3px solid var(--ink);background:var(--chiaro);color:var(--ink);border-radius:0}
@@ -20,23 +20,23 @@ ol{margin:0;padding:0;list-style:none}li.n{padding:14px 0;border-top:3px solid v
 .n{padding:12px 0}audio{width:100%}summary,.pie>a{display:block;padding:12px 0;color:#0B5661}summary{cursor:pointer}.a{overflow-wrap:anywhere}.pie{margin-top:18px;border-top:3px solid var(--ink);padding-top:14px}.pie a{color:#0B5661}
 </style></head><body><main>
 <h1>Ma dai!</h1>
-<div class="zone" role="group" aria-label="Zona"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Italia</button><button data-z="mondo" aria-pressed="false">Mondo</button></div>
+<div class="zone" role="group" aria-label="Tipo di video"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Italia</button><button data-z="mondo" aria-pressed="false">Mondo</button><button data-z="curiosita" aria-pressed="false">5 curiosità</button><button data-z="intervista" aria-pressed="false">Intervista</button></div>
 <p id="data" role="status">Carico il video…</p>
 <div id="corpo" hidden>
 <video id="v" controls playsinline preload="metadata"></video>
 <div class="az"><button id="condividi" disabled>Preparo il video…</button><button id="copia">Copia testo</button><a id="scarica" download>Scarica video</a></div>
 <p id="esito" role="status"></p>
 </div>
-<div class="pie"><a id="ora" target="_blank" rel="noopener" hidden>Crea un nuovo video adesso</a><details id="vv" hidden><summary>Scegli la voce</summary><div id="voci"></div></details><details id="cc"><summary>Verifica i fatti</summary><ol id="lista"></ol></details></div>
+<div class="pie"><a id="ora" target="_blank" rel="noopener" hidden>Crea un nuovo video adesso</a><details id="vv" hidden><summary>Scegli la voce</summary><div id="voci"></div></details><details id="cc"><summary>Leggi i testi e verifica i fatti</summary><ol id="lista"></ol></details></div>
 </main><script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let D,zona='rimini',file=null,giro=0;
-try{zona=['rimini','italia','mondo'].includes(localStorage.zona)?localStorage.zona:'rimini'}catch(e){}
+try{zona=['rimini','italia','mondo','curiosita','intervista'].includes(localStorage.zona)?localStorage.zona:'rimini'}catch(e){}
 const oggi=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date());
 async function mostra(){
   const mio=++giro,d=D[zona];document.body.className=zona;file=null;$('esito').textContent='';
   document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===zona));
-  $('corpo').hidden=!d;if(!d){$('v').removeAttribute('src');$('data').textContent='Il video di questa zona non è ancora disponibile.';return}
+  $('corpo').hidden=!d;if(!d){$('v').removeAttribute('src');$('data').textContent='Questo video non è ancora disponibile.';return}
   $('data').textContent=(d.giorno===oggi()?'Oggi, ':'Ultimo video: ')+d.data+' (creato alle '+d.ora+')';
   const url=zona+'.mp4?v='+d.versione,nome=zona+'-'+d.giorno+'.mp4';
   $('v').poster=zona+'.jpg?v='+d.versione;$('v').src=url;$('scarica').href=url;$('scarica').download=nome;
@@ -53,7 +53,7 @@ $('condividi').onclick=async()=>{if(!file)return;copia().then(ok=>{if(ok)$('esit
   try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('esito').textContent='Condivisione non riuscita: usa "Scarica video".'}};
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zona=b.dataset.z;try{localStorage.zona=zona}catch(e){}if(D)mostra()});
 async function carica(){try{const r=await fetch('dati.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const n=await r.json(),v=x=>x&&x.versione;
-  const cambia=!D||['rimini','italia','mondo'].some(k=>v(D[k])!==v(n[k]));D=n;
+  const cambia=!D||['rimini','italia','mondo','curiosita','intervista'].some(k=>v(D[k])!==v(n[k]));D=n;
   if(n.voci&&n.voci.length){$('vv').hidden=false;$('voci').textContent='';for(const v of n.voci){const p=el('div','n'),a=el('audio');a.controls=true;a.preload='none';a.src=v.file;p.append(el('p','t',v.nome+(v.attuale?' (in uso)':'')),a);$('voci').append(p)}$('voci').append(el('p','','Per cambiarla, chiedi a Claude di preparare il file config.json con il nome scelto.'))}if(n.repo){$('ora').hidden=false;$('ora').href='https://github.com/'+n.repo+'/actions/workflows/ogni-mattina.yml'}if(cambia)mostra()}
   catch(e){if(!D)$('data').textContent='Non riesco a caricare: controlla la connessione e riapri la pagina.'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carica()});carica();

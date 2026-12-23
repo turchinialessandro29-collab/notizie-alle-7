@@ -1,6 +1,6 @@
 {
-  "profilo_social": "",
-  "numero_notizie": 3,
+  "profilo_social": "@madaichestoria",
+  "numero_notizie": 5,
   "ore_da_considerare": 48,
   "voce": "en-US-BrianMultilingualNeural",
   "velocita_voce": "+9%",
@@ -144,5 +144,9 @@
   },
   "intelligenza_artificiale": true,
   "modello_ia": "gemma3:12b",
-  "fonti_nel_testo": true
+  "fonti_nel_testo": true,
+  "canale_extra": "MA DAI CHE STORIA!",
+  "voce_ugo": "it-IT-GiuseppeMultilingualNeural",
+  "video_curiosita": true,
+  "video_intervista": true
 }

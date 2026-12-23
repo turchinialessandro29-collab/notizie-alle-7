@@ -12,12 +12,12 @@ SCHEMA = {"type": "object", "required": ["gancio", "storie", "domanda"], "proper
     "gancio": {"type": "string"}, "domanda": {"type": "string"},
     "storie": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "object", "required": ["id", "etichetta", "emoji", "battute"], "properties": {
         "id": {"type": "integer"}, "etichetta": {"type": "string"}, "emoji": {"type": "string"},
-        "battute": {"type": "array", "minItems": 3, "maxItems": 4, "items": {"type": "string"}}}}}}}
-REGOLE = """Scrivi il testo parlato di un video verticale di 35 secondi per TikTok e Reels, in italiano. Pubblico: ragazzi dai 14 anni in su, ma deve piacere anche agli adulti.
+        "battute": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}}}}}}}
+REGOLE = """Scrivi il testo parlato di un video verticale di un minuto per TikTok e Reels, in italiano. Pubblico: ragazzi dai 14 anni in su, ma deve piacere anche agli adulti.
 Tono: un amico sveglio che racconta una cosa curiosa. Dai del tu. Frasi brevi, parole semplici, ritmo, un po' di ironia. MAI tono da telegiornale, MAI burocratese, niente slang forzato, niente "ragazzi", niente "incredibile".
 Scegli dalla lista le {n} storie che fanno più venire voglia di ascoltare, diverse tra loro. La più forte va per ULTIMA.
 - gancio: una frase di massimo 12 parole che incuriosisce anticipando la storia più forte, senza svelarla.
-- battute: 3 o 4 frasi per storia, massimo 14 parole l'una. La prima crea curiosità, poi il fatto spiegato bene, l'ultima è una chiusura simpatica.
+- battute: 2 o 3 frasi per storia, massimo 14 parole l'una. Prima il fatto, detto in modo curioso e chiaro; l'ultima è una chiusura simpatica.
 - etichetta: 1-3 parole. emoji: una sola.
 - domanda: rivolgiti a chi guarda (tu); una domanda facile e divertente per far commentare, massimo 12 parole, legata a una delle storie.
 REGOLA PIÙ IMPORTANTE: usa solo fatti scritti nel materiale. Non inventare numeri, date, nomi, luoghi o dettagli. Se un dettaglio manca, non dirlo. Scrivi con parole tue, non copiare i titoli.
@@ -34,7 +34,7 @@ _stato = {"pronta": None, "fine": None}
 def avvia_ia(modello, log):
     if _stato["pronta"] is not None:
         return _stato["pronta"]
-    _stato["fine"] = time.time() + 19 * 60; _stato["pronta"] = False
+    _stato["fine"] = time.time() + 50 * 60; _stato["pronta"] = False
     try:
         if not shutil.which("ollama"):
             log("Installo la IA..."); subprocess.run("curl -fsSL https://ollama.com/install.sh | sh", shell=True, check=True, timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -53,13 +53,13 @@ def avvia_ia(modello, log):
     return _stato["pronta"]
 
 
-def chiedi(modello, testo, giro):
+def chiedi(modello, testo, giro, schema=None, quanti=1300, calore=None):
     resta = _stato["fine"] - time.time()
     if resta < 60: raise TimeoutError("tempo per la IA esaurito")
-    corpo = {"model": modello, "messages": [{"role": "user", "content": testo}], "format": SCHEMA, "stream": False, "keep_alive": "20m",
-             "options": {"temperature": .6 - .2 * giro, "num_ctx": 6144, "num_predict": 900}}
+    corpo = {"model": modello, "messages": [{"role": "user", "content": testo}], "format": schema or SCHEMA, "stream": False, "keep_alive": "20m",
+             "options": {"temperature": .6 - .2 * giro if calore is None else calore, "num_ctx": 6144, "num_predict": quanti}}
     r = urllib.request.Request(BASE + "/api/chat", json.dumps(corpo).encode(), {"Content-Type": "application/json"})
-    return json.loads(json.loads(urllib.request.urlopen(r, timeout=min(480, resta)).read())["message"]["content"])
+    return json.loads(json.loads(urllib.request.urlopen(r, timeout=min(600, resta)).read())["message"]["content"])
 
 
 def pulito(t):
@@ -100,7 +100,7 @@ def semplice(s):
     """Testo di riserva, senza IA."""
     if s.seria:
         return dict(storia=s, tag=s.etichetta, emoji="", battute=["Prima, una cosa importante.", pulito(s.titolo)] + ([pulito(sobrio(s.testo))] if sobrio(s.testo) else []))
-    corpo = [pulito(s.titolo)] + ([pulito(s.testo)] if s.testo else [])
+    corpo = [pulito(s.titolo)] + ([pulito(s.testo)] if s.testo and len(s.titolo) + len(s.testo) < 190 else [])
     return dict(storia=s, tag=s.etichetta, emoji=EMOJI[s.cat], battute=[GANCI[s.cat]] + corpo)
 
 
@@ -141,7 +141,7 @@ def scrivi(tutte, cfg, zona, log):
                     i = x["id"]
                     if not 0 <= i < len(cand) or i in visti: raise ValueError("storia non valida")
                     visti.add(i); s = cand[i]; b = [pulito(q) for q in x["battute"] if pulito(q)]
-                    err = "vuoto" if not b else "frasi troppo lunghe" if max(map(len, b)) > 150 or sum(map(len, b)) > 420 else fedele(b, materiale(s)) or (None if concreto(b, materiale(s)) else "testo troppo vago")
+                    err = "vuoto" if not b else "frasi troppo lunghe" if max(map(len, b)) > 150 or sum(map(len, b)) > 320 else fedele(b, materiale(s)) or (None if concreto(b, materiale(s)) else "testo troppo vago")
                     if err: log(f"  scartato un testo: {err}"); scelte.append(semplice(s)); continue
                     tag = pulito(x["etichetta"]).strip(".!?").upper()
                     if not 2 < len(tag) <= 20 or fedele([tag.capitalize()], materiale(s)): tag = s.etichetta
@@ -164,12 +164,14 @@ def scrivi(tutte, cfg, zona, log):
     return scelte, gancio(luogo, scelte), domanda(scelte), False
 
 
+QUANTE = {1: "Una cosa", 2: "Due cose", 3: "Tre cose", 4: "Quattro cose", 5: "Cinque cose"}
+
+
 def gancio(luogo, scelte):
+    q = QUANTE.get(len(scelte), "Le cose")
     if any(x["storia"].seria for x in scelte):
-        return "Tre cose dal mondo, da sapere oggi." if luogo == "Mondo" else f"{luogo}, tre cose da sapere oggi."
-    if luogo == "Mondo":
-        return "Tre cose dal mondo che non ti aspetti."
-    return "Tre cose su Rimini che oggi devi sapere." if luogo == "Rimini" else "Tre cose che stasera racconterai agli amici."
+        return f"{q} dal mondo, da sapere oggi." if luogo == "Mondo" else f"{luogo}, {q.lower()} da sapere oggi."
+    return f"{q} dal mondo che non ti aspetti." if luogo == "Mondo" else f"{q} su Rimini che oggi devi sapere." if luogo == "Rimini" else f"{q} che stasera racconterai agli amici."
 
 
 def domanda(scelte):
