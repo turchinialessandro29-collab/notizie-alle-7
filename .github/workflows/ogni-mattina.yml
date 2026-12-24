@@ -1,8 +1,8 @@
 name: Notizie alle 7
 on:
   schedule:
-    - cron: '17 5 * * *'
-    - cron: '17 6 * * *'
+    # Un tentativo ogni ora: GitHub a volte salta o ritarda. Il primo dopo le 7 crea i video, gli altri si fermano subito.
+    - cron: '13 3-10 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,56 +11,67 @@ permissions:
 concurrency:
   group: notizie
 jobs:
-  video:
+  controllo:
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 5
+    env:
+      TZ: Europe/Rome
+    outputs:
+      vai: ${{ steps.ora.outputs.vai }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Servono i video di oggi?
+        id: ora
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          ora=$(date +%-H)
+          fatti=$(git log --since="$(date +%F) 06:00" --format=%h -- storico.json | wc -l)
+          vai=si
+          if [ "$EVENTO" = "schedule" ]; then
+            if [ "$ora" -lt 7 ] || [ "$ora" -gt 21 ] || [ "$fatti" -gt 0 ]; then vai=no; fi
+          fi
+          echo "Ore $ora, video gia creati oggi: $fatti, creo: $vai"
+          echo "vai=$vai" >> "$GITHUB_OUTPUT"
+  video:
+    needs: controllo
+    if: needs.controllo.outputs.vai == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
       TZ: Europe/Rome
     environment:
       name: github-pages
       url: ${{ steps.pubblica.outputs.page_url }}
     steps:
-      - name: Controllo ora italiana
-        id: ora
-        env:
-          CRON: ${{ github.event.schedule }}
-        run: |
-          fuso=$(date +%z)
-          vai=si
-          if [ "$CRON" = "17 5 * * *" ] && [ "$fuso" != "+0200" ]; then vai=no; fi
-          if [ "$CRON" = "17 6 * * *" ] && [ "$fuso" != "+0100" ]; then vai=no; fi
-          echo "vai=$vai" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
-        if: steps.ora.outputs.vai == 'si'
+        with:
+          ref: ${{ github.ref_name }}
       - name: Sistema le cartelle
-        if: steps.ora.outputs.vai == 'si'
         run: |
           mkdir -p font sito
           for f in *.ttf; do if [ -f "$f" ]; then mv "$f" font/; fi; done
           for f in index.html manifest.json icona.png; do if [ -f "$f" ]; then mv "$f" sito/; fi; done
           ls font sito
       - uses: actions/setup-python@v7
-        if: steps.ora.outputs.vai == 'si'
         with:
           python-version: '3.13'
       - name: Componenti
-        if: steps.ora.outputs.vai == 'si'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libcairo2-dev pkg-config
           pip install -q -r requirements.txt
       - name: Crea i video
-        if: steps.ora.outputs.vai == 'si'
         run: python nuvola.py
       - uses: actions/upload-pages-artifact@v5
-        if: steps.ora.outputs.vai == 'si'
         with:
           path: pubblica
       - id: pubblica
-        if: steps.ora.outputs.vai == 'si'
         uses: actions/deploy-pages@v5
       - name: Ricorda le notizie usate
-        if: steps.ora.outputs.vai == 'si'
         run: |
           git config user.name "Notizie alle 7"
           git config user.email "github-actions[bot]@users.noreply.github.com"
