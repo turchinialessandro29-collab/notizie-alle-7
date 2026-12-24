@@ -104,6 +104,7 @@ def copione(scelte, gancio, domanda, cfg, zona, voce):
     for x in scelte:
         k = x["storia"].cat
         if x["storia"].seria and k == "cronaca": k = "arco_calmo" if zona == "rimini" else "colosseo" if zona == "italia" else "mondo"
+        if x["storia"].etichetta == "OGGI" and zona != "rimini": k = "mondo"
         if k == "politica" and zona == "rimini": k = "citta"
         disegni.append(VARIANTI.get(k, k) if k in disegni else k)
     scena([gancio], .05, .25, tipo="apertura", disegni=[k for k, x in zip(disegni, scelte) if not x["storia"].seria][::-1])

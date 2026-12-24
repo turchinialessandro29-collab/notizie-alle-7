@@ -219,25 +219,24 @@ Ugo al museo | ha guardato per un'ora l'estintore e si è commosso
 Ugo e il caffè | lo prende senza caffè, perché lo rende nervoso
 Ugo al supermercato | è andato alla cassa veloce e l'hanno sorpassato
 Ugo dal medico | ha detto trentatré e il medico gli ha detto che era quarantadue"""
-MANIE = """prende tutto alla lettera; è permaloso con il tostapane; si inventa le cose con enorme sicurezza; si crede bellissimo; ha paura dell'acqua; vuole sempre lo sconto; è geloso della calcolatrice; fa il romantico; si lamenta come un anziano;
-confonde i numeri; dà consigli pessimi; pensa di essere umano; ha fretta; è pigrissimo; si vanta di cose inutili; dà la colpa agli altri"""
 NOMI_OK = set("ugo gina tino ada pippo olga birillo zelda rimini riccione romagna italia san marino natale capodanno pasqua ferragosto befana europa adriatico internet wifi sole luna terra milano roma bologna napoli torino venezia marte whatsapp".split())
 SCHEMA_I = {"type": "object", "required": ["titolo", "battute", "domanda"], "properties": {"titolo": {"type": "string"}, "domanda": {"type": "string"}, "battute": {
     "type": "array", "minItems": 10, "maxItems": 14, "items": {"type": "object", "required": ["chi", "testo", "fa_ridere"], "properties": {
         "chi": {"type": "string", "enum": ["I", "U"]}, "testo": {"type": "string"}, "fa_ridere": {"type": "boolean"}}}}}}
 PROMPT_I = """Sei un autore comico italiano. Scrivi un'intervista ESILARANTE e completamente inventata a UGO, un'intelligenza artificiale un po' scarsa ma sicurissima di sé. È per un video verticale di un minuto, per ragazzi e adulti.
-TEMA DI OGGI: {tema}. MANIA DI UGO: {mania}. {genere}
+TEMA DI OGGI: {tema}. {genere}
 LA COSA ASSURDA CHE HA FATTO: {spunto}. Si scopre alla seconda o terza risposta, e tutta l'intervista parla SOLO di questo.
 Come si fa ridere:
 - L'intervistatore (I) è serio, ascolta davvero e reagisce a quello che {pron} ha appena detto: ogni domanda nasce dalla risposta prima. Mai cambiare argomento, mai una lista di domande scollegate.
 - Ugo (U) risponde alla domanda, ma peggiora la situazione. Si difende con una logica sbagliata e tranquillissima.
 - Ogni battuta si capisce al volo anche da un bambino. Situazioni vere e concrete, parole semplici. Niente frasi poetiche, niente gergo da computer messo a caso, niente parole inventate.
 - La sorpresa sta nelle ULTIME parole della risposta. Risposte corte: massimo 12 parole.
+- Mai autocomplimenti generici come "sono un genio" o "è stato un successo": sempre un dettaglio concreto e assurdo.
 - L'ultima battuta riprende la cosa assurda e la peggiora ancora.
 - Niente spiegazioni della battuta, niente risate scritte, niente morale.
 Si alternano sempre: prima I, poi U. Da 10 a 12 battute in tutto, l'ultima è di Ugo ed è la migliore. fa_ridere è true solo per le 5 o 6 battute più forti.
 Vietato: persone famose, marche, politica, religione, sesso, malattie, insulti, parolacce, prese in giro di gruppi di persone.
-titolo: massimo 5 parole. domanda: una domanda a chi guarda, massimo 8 parole.
+titolo: massimo 4 parole, senza due punti. domanda: una domanda a chi guarda, massimo 8 parole.
 Scrivi battute NUOVE: gli esempi servono solo per il ritmo, non copiarli.
 
 {esempi}"""
@@ -280,11 +279,11 @@ def intervista(cfg, oggi, usati, log):
     m = S.avvia_ia(cfg["modello_ia"], log) if cfg["intelligenza_artificiale"] else None; pronte = []; caso.shuffle(liberi)
     for giro in range(4 if m else 0):
         if len(pronte) == 2: break
-        (tema, spunto), mania = liberi[giro % len(liberi)], caso.choice([x.strip() for x in MANIE.replace("\n", " ").split(";")]); due = caso.sample(esempi, 2)
+        tema, spunto = liberi[giro % len(liberi)]; due = caso.sample(esempi, 2)
         testo = "\n\n".join(f"ESEMPIO: {e['titolo']}\n" + "\n".join(f"{c}: {t}{' (fa_ridere)' if s else ''}" for c, t, s in e["battute"]) for e in due)
         try:
-            log(f"La IA scrive l'intervista: {cambia(tema)}, {mania}")
-            r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, spunto=spunto, mania=mania, pron="lei" if donna else "lui", genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=900, calore=.8)
+            log(f"La IA scrive l'intervista: {cambia(tema)}")
+            r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, spunto=spunto, pron="lei" if donna else "lui", genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=900, calore=.8)
             b = [(x["chi"], S.pulito(x["testo"]), x["fa_ridere"] and x["chi"] == "U") for x in r["battute"]]
             while b and b[-1][0] != "U": b.pop()
             err = problema(b, esempi)

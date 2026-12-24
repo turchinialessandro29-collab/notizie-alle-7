@@ -24,10 +24,10 @@ CATEGORIE = [  # (illustrazione, etichetta, quanto e adatta ai ragazzi, parole)
     ("scienza", "CURIOSITÀ", 1.9, "scopert scopron spazio spacex starship razzo nasa pianet scienz studio supernova astrofil dinosaur tomba egitt archeolog record cervello raffreddore percezione tempo nave etrusc vulcan"),
     ("musica", "MUSICA", 1.8, "concert tour cantant canzon album vasco dj brano sanremo popstar band discotec rapper musica musical"),
     ("cinema", "FILM E SERIE", 1.6, "film serie cinema netflix attor attric regist disney oscar cartone animazione fellini"),
-    ("cibo", "DA MANGIARE", 2.0, "piadin pizza ristorant cuoco chef gelat dolc cucina panettone banana sapori street"),
+    ("cibo", "DA MANGIARE", 2.0, "piadin pizza ristorant cuoco chef gelat dolc cucina panettone banana sapori gastronom"),
     ("calcio", "CALCIO", 1.2, "calcio gol partita campionato supercoppa lazio inter milan juventus napoli stadio doppietta"),
     ("sport", "SPORT", 1.2, "basket corsa run sport motogp maratona tennis sinner volley surf skate olimpiad"),
-    ("eventi", "DA FARE", 1.8, "capodanno festa feste mercatin mostra presepe evento eventi villaggio esperienze tombol passeggiat spettacol teatro museo festival luminarie"),
+    ("eventi", "DA FARE", 1.8, "capodanno festa feste mercatin mostra presepe evento eventi villaggio esperienze tombol passeggiat spettacol teatro museo festival luminarie mural"),
     ("mare", "RIVIERA", 1.2, "spiagg mare alberg hotel turis bagnin"),
     ("citta", "IN CITTÀ", .3, "scuol student parco porto piazza quartiere"),
 ]
@@ -238,6 +238,8 @@ def categoria(tit, tutto):
     conta = lambda parole, t: sum(presente(p, t) for p in parole.split())
     voti = [(2 * conta(p, tit) + .4 * conta(p, tutto), c, e, v) for c, e, v, p in CATEGORIE]
     m = max(voti, key=lambda x: x[0])
+    parole = next(p for c, _, _, p in CATEGORIE if c == m[1])
+    if m[0] >= .8 and not conta(parole, tit): return "citta", "OGGI", min(m[3], 1.2)   # il titolo parla d'altro: etichetta e disegno neutri
     return m[1:] if m[0] >= .8 else ("citta", "OGGI", .1)   # fatto qualunque ma leggero: entra solo se mancano storie migliori
 
 
