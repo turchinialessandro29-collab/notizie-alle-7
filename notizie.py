@@ -303,7 +303,7 @@ def candidate(notizie, cfg, gia_usate=(), adesso=None, quante=8, soglia=3, zona=
         s.punti += p; return s
     serie = sorted(filter(None, (in_zona(valuta_seria(g, adesso, soglia)) for g in gruppi if PESANTI.search(testo(g)))), key=lambda s: -s.punti)
     serie = [s for s in serie if not any(n.link in vecchi for n in s.articoli)][:1]
-    storie = sorted(filter(None, (in_zona(valuta(g, adesso)) for g in gruppi)), key=lambda s: -s.punti)
+    storie = sorted(filter(None, (in_zona(valuta(g, adesso)) for g in gruppi if not all("?" in x.titolo for x in g))), key=lambda s: -s.punti)
     out, per_cat = [], Counter()
     for s in storie + storie:                   # al secondo giro si accettano piu storie dello stesso tema
         if len(out) >= quante:

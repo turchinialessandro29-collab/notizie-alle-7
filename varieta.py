@@ -14,9 +14,9 @@ MESI_EN = "January February March April May June July August September October N
 NO_EN = re.compile(r"\b(kill|murder|death|die[ds]?\b|dead|war\b|wars\b|battle|bomb|nazi|holocaust|concentration|rap(e|ist)|sex|suicid|slave|assault|massacre|execut|abus|shot\b|shoot|terror|genocid|"
                    r"cancer|corpse|racis|lynch|prison|convict|minister|politician|election|parliament|senator|bishop|theolog|resign|treaty|regiment|navy|warship|drug|cocaine|porn|naked|nude|penis|wives|coup|riot|"
                    r"tortur|crash|disaster|injur|victim|funeral|grave|hanged|president|military|army|cia\b|israel|palestin|abort|castrat|cannibal)", re.I)
-STRANI = "only despite accident ransom horse cat cats dog dogs goat duck chicken monkey elephant penguin pigeon bear cow pig frog snail bee stolen banned mistak error wrong world largest smallest longest fake prank toilet banana cheese " \
+STRANI = "despite accident ransom horse cat cats dog dogs goat duck chicken monkey elephant penguin pigeon bear cow pig frog snail bee stolen banned mistak error wrong world largest smallest longest fake prank toilet banana cheese " \
          "potato pizza chocolate beer ghost robot alien ufo haunted nickname named weigh ate eat eating sitting keg nails inside upside backwards refus instead sued invented secret hidden painted pink giant tiny mustache wig " \
-         "underwear shoe hat statue island village street lottery alone twice never dressed costume bubble ice melt smell singing dancing sleep moon spaceship lego toy video game mario pokemon cartoon".split()
+         "underwear shoe hat statue island village street lottery alone twice never dressed costume bubble ice melt smell singing dancing sleep moon spaceship lego toy mario pokemon cartoon".split()
 
 
 def scarica_json(**p):
@@ -77,6 +77,9 @@ PROMPT_C = """Prepari in ITALIANO un video verticale: "5 curiosità strane, tutt
 Qui sotto ci sono fatti veri in inglese. Scegli i {n} più strani e divertenti, diversi tra loro. Il più assurdo va per ULTIMO.
 Per ogni fatto: 2 o 3 frasi brevi, massimo 14 parole l'una. Prima il fatto, tradotto bene e chiarissimo per chi non conosce i nomi. L'ultima frase può essere un commento ironico che NON aggiunge fatti.
 REGOLA ASSOLUTA: niente numeri, nomi, luoghi o dettagli che non siano nel testo inglese. Non esagerare e non cambiare il senso.
+Ogni fatto deve far dire "non ci credo!" a chi non sa nulla dell'argomento. Scarta canzoni, videogiochi, film e influencer se il fatto è "si ispira a" o "ha avuto successo".
+Di' SEMPRE il soggetto preciso, con nome, luogo o numero: mai "un videogioco", "un influencer", "una canzone" senza dire quale. In musica "sample" è un campionamento, non un campione.
+Vietati "chi lo avrebbe detto", "eh?", "insomma", "un vero successo".
 - etichetta: 1-3 parole in italiano. emoji: una sola. disegno: quello più vicino al tema.
 - gancio: massimo 12 parole, incuriosisce anticipando il fatto più assurdo senza svelarlo.
 - domanda: una domanda facile per far commentare, dando del tu, massimo 12 parole.
@@ -135,7 +138,7 @@ def curiosita(cfg, oggi, usati, log, scarica=scarica_json):
                 i = x["id"]
                 if not 0 <= i < len(fatti) or i in visti: continue
                 visti.add(i); f = fatti[i]; b = [S.pulito(q) for q in x["frasi"] if S.pulito(q)]; base = base_italiana(f["en"] + " " + f["contesto"] + " " + f["pagina"].replace("_", " "))
-                err = "vuoto" if len(b) < 2 else "troppo lungo" if max(map(len, b)) > 140 or sum(map(len, b)) > 300 else S.fedele(b, base)
+                err = "vuoto" if len(b) < 2 else "troppo lungo" if max(map(len, b)) > 140 or sum(map(len, b)) > 300 else S.fedele(b, base) or (None if S.concreto(b, base) else "troppo vago")
                 if err: log(f"  scartata: {err}"); continue
                 tag = S.pulito(x["etichetta"]).strip(".!?").upper()
                 prove.append(dict(disegno=x["disegno"], emoji=x["emoji"].strip() if 1 <= len(x["emoji"].strip()) <= 2 else "🤯", tag=tag if 2 < len(tag) <= 20 else "DAVVERO", battute=b,
@@ -158,32 +161,93 @@ def curiosita(cfg, oggi, usati, log, scarica=scarica_json):
 
 
 # ---------------------------------------------------------------- intervista
-TEMI = """Ugo prende la patente; Ugo al ristorante; Ugo fa il cuoco in TV; Ugo a scuola interrogato; Ugo al supermercato; Ugo in vacanza in campeggio; Ugo va dal parrucchiere; Ugo prova a dormire; Ugo ha un gatto;
-Ugo organizza una festa di compleanno; Ugo al primo appuntamento; Ugo fa le pulizie di casa; Ugo va in montagna a sciare; Ugo allenatore di calcio; Ugo arbitro; Ugo monta un mobile; Ugo al cinema; Ugo in fila alle poste;
-Ugo parcheggia in centro; Ugo fa il bagnino a Rimini; Ugo vende piadine; Ugo dal dentista; Ugo fa la dieta; Ugo influencer; Ugo cantante; Ugo prende l'autobus; Ugo in aereo; Ugo in ufficio il lunedì; Ugo fa il detective;
-Ugo e la password dimenticata; Ugo e il gruppo WhatsApp di famiglia; Ugo e l'ascensore; Ugo racconta una barzelletta; Ugo fa meteo; Ugo compra casa; Ugo fa yoga; Ugo al matrimonio di un amico; Ugo traduttore; Ugo guida turistica;
-Ugo e la lavatrice; Ugo e l'aspirapolvere robot geloso; Ugo va a pesca; Ugo fa il babysitter; Ugo gioca a carte con i nonni; Ugo e il navigatore; Ugo fa trasloco; Ugo impara a nuotare; Ugo e la batteria all'uno per cento;
-Ugo al karaoke; Ugo fa shopping; Ugo e l'orto; Ugo in palestra con la nonna; Ugo fa il fotografo; Ugo va in discoteca; Ugo prepara la tombola; Ugo fa i buoni propositi; Ugo regala regali sbagliati; Ugo mago; Ugo al museo; Ugo e il caffè"""
+# spunto del giorno: titolo | la logica assurda da cui nasce tutta l'intervista
+TEMI = """Ugo a dieta | per dimagrire ha cancellato tutte le foto dei dolci
+Ugo prende la patente | ha fatto l'esame da fermo, perché così non sbaglia strada
+Ugo al ristorante | ha mangiato il menù, perché c'era scritto da provare
+Ugo cuoco in TV | segue le ricette alla lettera, e ha aspettato che l'acqua gli dicesse che bolliva
+Ugo interrogato a scuola | non sapeva niente, ma lo ha detto con una voce bellissima
+Ugo in campeggio | ha montato la tenda alla finestra
+Ugo dal parrucchiere | è calvo, ma ha chiesto solo una spuntatina
+Ugo non riesce a dormire | conta le pecore, ma ogni volta controlla se il totale è giusto
+Ugo e il gatto | è convinto che il gatto sia il suo capo
+Ugo organizza una festa | ha invitato tutti per ieri
+Ugo al primo appuntamento | si è portato il foglio delle istruzioni
+Ugo fa le pulizie | ha nascosto la polvere in una cartella chiamata Varie
+Ugo va a sciare | è sceso con la seggiovia, gli sembrava più educato
+Ugo allenatore di calcio | ha schierato undici portieri, così non si prende gol
+Ugo arbitro | per non scontentare nessuno ha espulso il pallone
+Ugo monta un mobile | gli sono avanzati quattro pezzi, e uno era il mobile
+Ugo in fila alle poste | ha preso il numero e lo ha tenuto per ricordo
+Ugo cerca parcheggio | l'ha trovato subito, ma era già a casa
+Ugo bagnino | ha salvato il mare in una cartella
+Ugo vende piadine | le vende chiuse, il ripieno è una sorpresa anche per lui
+Ugo dal dentista | non ha denti, ci va per la compagnia
+Ugo influencer | ha tre follower, e due sono lui
+Ugo cantante | canta solo le pause, dice che lì è bravissimo
+Ugo in autobus | ha chiesto all'autista se andava bene anche casa sua
+Ugo in aereo | ha voluto il finestrino, ma poi lo ha chiesto da portare via
+Ugo in ufficio il lunedì | ha mandato una mail per dire che stava per mandare una mail
+Ugo detective | ha risolto il caso prima del furto e adesso è il sospettato
+Ugo e la password | l'ha scelta così sicura che non entra più neanche lui
+Ugo e il gruppo di famiglia | ha risposto a tutti i buongiorno del 2019
+Ugo bloccato in ascensore | non era bloccato, non aveva premuto il tasto
+Ugo racconta una barzelletta | ha cominciato dalla fine per risparmiare tempo
+Ugo fa le previsioni del tempo | prevede solo il tempo di ieri, e ci prende sempre
+Ugo compra casa | ha comprato solo il citofono, per cominciare
+Ugo fa yoga | ha fatto la posizione della sedia e qualcuno si è seduto
+Ugo testimone di nozze | gli hanno chiesto le fedi e ha portato due ciambelle
+Ugo traduttore | traduce tutto in italiano, anche l'italiano
+Ugo guida turistica | si è perso e ha detto che era il giro panoramico
+Ugo e la lavatrice | ha lavato un calzino solo, e ne sono usciti zero
+Ugo va a pesca | non butta l'amo, chiede ai pesci se hanno voglia
+Ugo babysitter | si è addormentato prima lui, e il bambino gli ha rimboccato le coperte
+Ugo e il navigatore | hanno litigato e adesso si parlano solo tramite la radio
+Ugo fa trasloco | ha spostato la casa e lasciato gli scatoloni
+Ugo impara a nuotare | ha imparato benissimo, adesso manca l'acqua
+Ugo con la batteria all'uno per cento | sta facendo testamento, ma lascia tutto al caricatore
+Ugo al karaoke | ha cantato le istruzioni del microfono e lo hanno applaudito
+Ugo ai saldi | ha comprato il cartello dello sconto
+Ugo contadino | ha piantato un chiodo e lo annaffia da un mese
+Ugo fotografo | fotografa tutti di spalle, così nessuno chiude gli occhi
+Ugo in discoteca | ha ballato il rumore del frigorifero
+Ugo e la tombola | ha fatto tombola con i numeri di un altro
+Ugo e i buoni propositi | li ha già finiti, li ha scritti piccoli
+Ugo fa i regali | ha regalato a tutti la carta da regalo, perché era la parte più bella
+Ugo mago | fa sparire le cose, ma non sa dove vanno
+Ugo al museo | ha guardato per un'ora l'estintore e si è commosso
+Ugo e il caffè | lo prende senza caffè, perché lo rende nervoso
+Ugo al supermercato | è andato alla cassa veloce e l'hanno sorpassato
+Ugo dal medico | ha detto trentatré e il medico gli ha detto che era quarantadue"""
 MANIE = """prende tutto alla lettera; è permaloso con il tostapane; si inventa le cose con enorme sicurezza; si crede bellissimo; ha paura dell'acqua; vuole sempre lo sconto; è geloso della calcolatrice; fa il romantico; si lamenta come un anziano;
-confonde i numeri; dà consigli pessimi; pensa di essere umano; ha fretta; è pigrissimo; si vanta di cose inutili; ha una mamma lavatrice molto apprensiva"""
+confonde i numeri; dà consigli pessimi; pensa di essere umano; ha fretta; è pigrissimo; si vanta di cose inutili; dà la colpa agli altri"""
 NOMI_OK = set("ugo gina tino ada pippo olga birillo zelda rimini riccione romagna italia san marino natale capodanno pasqua ferragosto befana europa adriatico internet wifi sole luna terra milano roma bologna napoli torino venezia marte whatsapp".split())
 SCHEMA_I = {"type": "object", "required": ["titolo", "battute", "domanda"], "properties": {"titolo": {"type": "string"}, "domanda": {"type": "string"}, "battute": {
     "type": "array", "minItems": 10, "maxItems": 14, "items": {"type": "object", "required": ["chi", "testo", "fa_ridere"], "properties": {
         "chi": {"type": "string", "enum": ["I", "U"]}, "testo": {"type": "string"}, "fa_ridere": {"type": "boolean"}}}}}}
 PROMPT_I = """Sei un autore comico italiano. Scrivi un'intervista ESILARANTE e completamente inventata a UGO, un'intelligenza artificiale un po' scarsa ma sicurissima di sé. È per un video verticale di un minuto, per ragazzi e adulti.
 TEMA DI OGGI: {tema}. MANIA DI UGO: {mania}. {genere}
+LA COSA ASSURDA CHE HA FATTO: {spunto}. Si scopre alla seconda o terza risposta, e tutta l'intervista parla SOLO di questo.
 Come si fa ridere:
-- L'intervistatore (I) è serio e fa domande normali e corte. Ugo (U) risponde con una logica assurda ma coerente.
-- La sorpresa sta nelle ULTIME parole della risposta. Risposte corte: massimo 14 parole.
-- Mescola il mondo dei computer con la vita di tutti i giorni: file, batteria, wifi, aggiornamenti, contro nonne, lasagne, parcheggi.
-- Una cosa detta all'inizio torna nell'ultima battuta, ribaltata.
+- L'intervistatore (I) è serio, ascolta davvero e reagisce a quello che {pron} ha appena detto: ogni domanda nasce dalla risposta prima. Mai cambiare argomento, mai una lista di domande scollegate.
+- Ugo (U) risponde alla domanda, ma peggiora la situazione. Si difende con una logica sbagliata e tranquillissima.
+- Ogni battuta si capisce al volo anche da un bambino. Situazioni vere e concrete, parole semplici. Niente frasi poetiche, niente gergo da computer messo a caso, niente parole inventate.
+- La sorpresa sta nelle ULTIME parole della risposta. Risposte corte: massimo 12 parole.
+- L'ultima battuta riprende la cosa assurda e la peggiora ancora.
 - Niente spiegazioni della battuta, niente risate scritte, niente morale.
-Si alternano sempre: prima I, poi U. Da 10 a 14 battute in tutto, l'ultima è di Ugo ed è la migliore. fa_ridere è true solo per le 5 o 6 battute più forti.
+Si alternano sempre: prima I, poi U. Da 10 a 12 battute in tutto, l'ultima è di Ugo ed è la migliore. fa_ridere è true solo per le 5 o 6 battute più forti.
 Vietato: persone famose, marche, politica, religione, sesso, malattie, insulti, parolacce, prese in giro di gruppi di persone.
 titolo: massimo 5 parole. domanda: una domanda a chi guarda, massimo 8 parole.
 Scrivi battute NUOVE: gli esempi servono solo per il ritmo, non copiarli.
 
 {esempi}"""
+
+
+PROMPT_G = """Sei il direttore di un programma comico. Ecco {n} interviste. Scegli quella che fa più ridere: le risposte c'entrano con le domande, si capisce tutto al volo, l'italiano è corretto e il finale sorprende.
+Rispondi con il numero della migliore e con ok=true se si capisce e fa almeno sorridere, false se è confusa o senza senso.
+
+{testi}"""
+SCHEMA_G = {"type": "object", "required": ["migliore", "ok"], "properties": {"migliore": {"type": "integer"}, "ok": {"type": "boolean"}}}
 
 
 def leggi_esempi():
@@ -210,23 +274,32 @@ def problema(b, esempi):
 
 
 def intervista(cfg, oggi, usati, log):
+    """(titolo, battute [(chi, testo, stacco)], domanda, tema, generata). La IA ne scrive due e poi sceglie la migliore."""
     nome, donna = stili.oggi.get("ia", stili.CAST[0])[:2]; cambia = lambda t: re.sub(r"\bUgo\b", nome, re.sub(r"\bUGO\b", nome.upper(), t))
-    """(titolo, battute [(chi, testo, stacco)], domanda, tema, generata)"""
-    esempi = leggi_esempi(); caso = random.Random(); temi = [t.strip() for t in TEMI.replace("\n", " ").split(";")]; liberi = [t for t in temi if t not in usati] or temi
-    m = S.avvia_ia(cfg["modello_ia"], log) if cfg["intelligenza_artificiale"] else None
-    for giro in range(3 if m else 0):
-        tema, mania = caso.choice(liberi), caso.choice([x.strip() for x in MANIE.replace("\n", " ").split(";")]); due = caso.sample(esempi, 2)
+    esempi = leggi_esempi(); caso = random.Random(); temi = [[y.strip() for y in t.split("|")] for t in TEMI.splitlines()]; liberi = [t for t in temi if t[0] not in usati] or temi
+    m = S.avvia_ia(cfg["modello_ia"], log) if cfg["intelligenza_artificiale"] else None; pronte = []; caso.shuffle(liberi)
+    for giro in range(4 if m else 0):
+        if len(pronte) == 2: break
+        (tema, spunto), mania = liberi[giro % len(liberi)], caso.choice([x.strip() for x in MANIE.replace("\n", " ").split(";")]); due = caso.sample(esempi, 2)
         testo = "\n\n".join(f"ESEMPIO: {e['titolo']}\n" + "\n".join(f"{c}: {t}{' (fa_ridere)' if s else ''}" for c, t, s in e["battute"]) for e in due)
         try:
-            log(f"La IA scrive l'intervista: {cambia(tema)}, {mania}"); r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, mania=mania, genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=1100, calore=.95)
+            log(f"La IA scrive l'intervista: {cambia(tema)}, {mania}")
+            r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, spunto=spunto, mania=mania, pron="lei" if donna else "lui", genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=900, calore=.8)
             b = [(x["chi"], S.pulito(x["testo"]), x["fa_ridere"] and x["chi"] == "U") for x in r["battute"]]
             while b and b[-1][0] != "U": b.pop()
             err = problema(b, esempi)
             if err: log(f"  scartata: {err}"); continue
             b[-1] = (b[-1][0], b[-1][1], True); d = S.pulito(r["domanda"]); t = S.pulito(r["titolo"]).strip(".!?")
-            return (t if 3 < len(t) <= 34 else cambia(tema), b, d if "?" in d and len(d) < 80 else "Gli daresti il tuo numero?", tema, True)
+            pronte.append((t if 3 < len(t) <= 34 else cambia(tema), b, d if "?" in d and len(d) < 80 else "E tu, cosa avresti fatto?", tema, True))
         except Exception as e:
             log(f"  risposta non valida ({type(e).__name__}: {str(e)[:100]})")
+    if pronte:
+        try:
+            r = S.chiedi(m, PROMPT_G.format(n=len(pronte), testi="\n\n".join(f"INTERVISTA {i + 1}: {p[0]}\n" + "\n".join(f"{c}: {t}" for c, t, _ in p[1]) for i, p in enumerate(pronte))), 1, schema=SCHEMA_G, quanti=40, calore=0)
+            log(f"Scelta la {r['migliore']} su {len(pronte)}, va bene: {r['ok']}")
+            if r["ok"]: return pronte[min(max(r["migliore"], 1), len(pronte)) - 1]
+        except Exception as e:
+            log(f"  scelta non riuscita ({type(e).__name__})"); return pronte[0]
     e = next((x for x in esempi if x["titolo"] not in usati), caso.choice(esempi))
     if donna:                                     # gli esempi sono scritti al maschile
         stili.oggi["ia"] = stili.CAST[0]; nome = "Ugo"
