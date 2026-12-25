@@ -21,12 +21,24 @@ PELLI = [("#DE9A6C", "#C97F55"), ("#F3C6A0", "#DFA57C"), ("#8A5636", "#6F4228"),
 CAPELLI = ["#4A2F24", "#1F1A1A", "#C98B3A", "#A8452B", "#D9D4CC", "#7A4A2A", "#E8C46A"]
 # le IA intervistate: nome, donna, forma, voce, tono
 CAST = [("Ugo", False, "monitor", "it-IT-GiuseppeMultilingualNeural", "+18Hz"), ("Gina", True, "lavatrice", "it-IT-IsabellaNeural", "+12Hz"), ("Tino", False, "tostapane", "it-IT-DiegoNeural", "+30Hz"), ("Ada", True, "telefono", "en-US-AvaMultilingualNeural", "+15Hz"),
-        ("Pippo", False, "latta", "it-IT-GiuseppeMultilingualNeural", "-18Hz"), ("Olga", True, "sfera", "en-US-EmmaMultilingualNeural", "-10Hz"), ("Birillo", False, "aspirapolvere", "en-US-AndrewMultilingualNeural", "+25Hz"), ("Zelda", True, "frigo", "it-IT-ElsaNeural", "+5Hz")]
+        ("Pippo", False, "latta", "it-IT-GiuseppeMultilingualNeural", "-18Hz"), ("Olga", True, "sfera", "en-US-EmmaMultilingualNeural", "-10Hz"), ("Birillo", False, "aspirapolvere", "en-US-AndrewMultilingualNeural", "+25Hz"), ("Zelda", True, "frigo", "it-IT-ElsaNeural", "+5Hz"),
+        ("Carmela", True, "moka", "it-IT-ElsaNeural", "-12Hz"), ("Rocco", False, "semaforo", "it-IT-DiegoNeural", "-20Hz"), ("Nilla", True, "radio", "it-IT-IsabellaNeural", "+28Hz"), ("Gino", False, "microonde", "en-US-AndrewMultilingualNeural", "-8Hz"),
+        ("Berta", True, "sveglia", "en-US-EmmaMultilingualNeural", "+30Hz"), ("Elio", False, "ventilatore", "it-IT-GiuseppeMultilingualNeural", "+35Hz"), ("Wanda", True, "stampante", "en-US-AvaMultilingualNeural", "-12Hz"), ("Lucio", False, "lampada", "it-IT-DiegoNeural", "+10Hz")]
 ANIMALI = ["gatto", "cane", "pinguino", "gufo", "polpo", "orso", "rana", "coniglio"]
 EMOJI_ANIMALI = {"🐱": "gatto", "🐈": "gatto", "🐶": "cane", "🐕": "cane", "🐧": "pinguino", "🦉": "gufo", "🐦": "gufo", "🐙": "polpo", "🐻": "orso", "🐼": "orso", "🐸": "rana", "🐰": "coniglio", "🐇": "coniglio"}
 FERMI = {"#C4364A", "#DE9A6C", "#C97F55", "#D98A5E", "#B86B45", "#4A2F24", "#7A2B22", "#1E8A56", "#D93A2F"} | {x for p in PELLI for x in p} | set(CAPELLI)   # pelle, capelli, bandiera
 BASE = ("#FFC02E", "#F0523A", "#12808F", "#14233F", "#FFF9EC")
 oggi = {}
+
+
+GIACCHE = ["#F0523A", "#12808F", "#5B3FA0", "#FFC02E", "#1E7A4C", "#E2527F", "#2F5BD0", "#46557A"]
+
+
+def umano(seme, donna=None):
+    """Una persona inventata, diversa per ogni numero."""
+    r = random.Random(seme * 7919 + 13); d = r.random() < .5 if donna is None else donna
+    return dict(donna=d, pelle=r.choice(PELLI), capelli=r.choice(CAPELLI), taglio=r.choice([0, 1, 2, 3] if d else [0, 0, 1, 3, 4, 5]), giacca=r.choice(GIACCHE), collo=r.choice(["cravatta", "papillon", "maglia", "sciarpa", "collana" if d else "bretelle"]),
+                occhiali=r.choice(["", "", "tondi", "quadri", "sole"]), extra=r.choice(["", "", "orecchini", "cappello", "cuffie", "fiore"] if d else ["", "", "baffi", "barba", "cappello", "cuffie"]))
 
 
 def imposta(giorno, video):
@@ -36,8 +48,8 @@ def imposta(giorno, video):
     oggi.clear(); oggi.update(tecnica=prendi(TECNICHE, 3, 1), tavolozza=prendi(TAVOLOZZE, 2, 4), carattere=prendi(CARATTERI, 3, 2), scritte=prendi(SCRITTE, 2, 1), bordo=prendi(BORDI, 1, 1), moto=prendi(MOTI, 3, 2),
                               transizione=prendi(TRANSIZIONI, 2, 3), entrata=prendi(ENTRATE, 1, 1), ritmo=prendi(RITMI, 1, 1), specchio=(g + v) % 2 == 1)
     c = random.Random(g * 31 + v); donna = (g // 2 + v) % 2 == 0
-    oggi.update(seme=g * 31 + v, animale=prendi(ANIMALI, 3, 1), ia=CAST[(g * 3) % len(CAST)], persona=dict(donna=donna, pelle=PELLI[(g * 5 + v) % len(PELLI)], capelli=CAPELLI[(g * 3 + v) % len(CAPELLI)], taglio=(g % 4), giacca=["#F0523A", "#12808F", "#5B3FA0", "#FFC02E", "#1E7A4C"][g * 2 % 5],
-                collo=["cravatta", "papillon", "maglia", "collana" if donna else "bretelle"][(g * 3) % 4], occhiali=["", "tondi", "", "quadri", "sole"][g * 2 % 5], extra=(["", "orecchini", "cappello"] if donna else ["", "baffi", "barba", "cappello"])[g % (3 if donna else 4)]))
+    oggi.update(seme=g * 31 + v, animale=prendi(ANIMALI, 3, 1), ia=CAST[(g * 3) % len(CAST)], persona=dict(donna=donna, pelle=PELLI[(g * 5 + v) % len(PELLI)], capelli=CAPELLI[(g * 3 + v) % len(CAPELLI)], taglio=(g % 4 if donna else [0, 3, 4, 1, 5][g % 5]), giacca=GIACCHE[g * 3 % 8],
+                collo=["cravatta", "papillon", "maglia", "sciarpa", "collana" if donna else "bretelle"][(g * 3) % 5], occhiali=["", "tondi", "", "quadri", "sole"][g * 2 % 5], extra=(["", "orecchini", "cappello", "cuffie", "fiore"] if donna else ["", "baffi", "barba", "cappello", "cuffie"])[g * 2 % 5]))
     _tinte.clear()
     return oggi
 
@@ -99,7 +111,7 @@ class Penna(cairo.Context):
             if not piccolo: self._segno((*ink, 1), 13)
             if not piccolo: self._segno((*tinta("#FFC02E"), 1), 3)
         elif k == "inchiostro":                            # stampa a due colori con retino
-            l = .3 * r + .59 * g + .11 * b; c1, c2 = ink, tinta("#F0523A"); ch = tinta("#FFF9EC"); q = [ch, tuple(.55 * x + .45 * y for x, y in zip(c2, ch)), c2, c1][0 if l > .78 else 1 if l > .58 else 2 if l > .3 else 3]
+            l = .3 * r + .59 * g + .11 * b; c1, c2 = ink, tinta("#F0523A"); ch = tinta("#FFF9EC"); q = [ch, tuple(.55 * x + .45 * y for x, y in zip(c2, ch)), c2, c1][0 if l > .78 else 1 if l > .58 else 2 if l > .2 else 3]
             self.save(); self.set_source_rgba(*q, 1); super().fill_preserve(); self.restore()
             if not grande: self._segno((*ink, 1), 3 if piccolo else 6)
         self.new_path()

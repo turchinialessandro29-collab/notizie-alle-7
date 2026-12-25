@@ -7,7 +7,7 @@ QUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(QUI))
 import notizie as N
 import scrittore as S
-import varieta as A
+import regia, varieta as A
 import stili
 import video as V
 
@@ -93,24 +93,28 @@ def bestia(emoji, i):
     return stili.EMOJI_ANIMALI.get(emoji) or stili.ANIMALI[(stili.oggi.get("seme", 0) + i * 3) % len(stili.ANIMALI)]
 
 
-def copione(scelte, gancio, domanda, cfg, zona, voce):
-    z = cfg["zone"][zona]; scene = []
+def protagonista(quadri, riserva="sparkles"):
+    ff = [f for q in quadri for _, f in q["figure"]]
+    return next((f for f in ff if f not in regia.ATTREZZI), ff[0] if ff else riserva)
 
-    def scena(testi, anticipo, coda, **k):
+
+def copione(storie, gancio, domanda, cfg, zona, canale, voce):
+    """storie: [dict(battute, tag, immagini, serio)]. Ogni frase diventa un'inquadratura con quello che viene detto."""
+    scene = []
+
+    def scena(testi, anticipo, coda, immagini=None, riserva="sparkles", generale=None, **k):
         a, parole, d = voce(" ".join(testi)); parole = [(p, t + anticipo) for p, t in parole]; inizi, i = [], 0
         for t in testi: inizi.append(parole[min(i, len(parole) - 1)][1]); i += len(t.split())
-        scene.append(dict(k, zona=zona, canale=z["canale"], parole=parole, frasi=inizi, audio=[(a, anticipo)] if a is not None else [], durata=anticipo + d + coda))
-    disegni = []
-    for x in scelte:
-        k = x["storia"].cat
-        if x["storia"].seria and k == "cronaca": k = "arco_calmo" if zona == "rimini" else "colosseo" if zona == "italia" else "mondo"
-        if x["storia"].etichetta == "OGGI" and zona != "rimini": k = "mondo"
-        if k == "politica" and zona == "rimini": k = "citta"
-        disegni.append(VARIANTI.get(k, k) if k in disegni else k)
-    scena([gancio], .05, .25, tipo="apertura", disegni=[k for k, x in zip(disegni, scelte) if not x["storia"].seria][::-1])
-    for i, x in enumerate(scelte):
-        scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], animale=bestia(x["emoji"], i), serio=x["storia"].seria, tag=x["tag"], emoji=x["emoji"], numero=len(scelte) - i)
-    scena([domanda], .2, 1.1, tipo="chiusura", profilo=cfg["profilo_social"], emojis=[x["emoji"] for x in scelte if x["emoji"]])
+        qq = regia.monta(testi, parole, inizi, immagini, zona, k.get("serio", False), riserva, generale)
+        s = dict(k, zona=zona, canale=canale, parole=parole, frasi=inizi, audio=[(a, anticipo)] if a is not None else [], durata=anticipo + d + coda, quadri=qq); scene.append(s); return s
+    forte = storie[-1]; anteprima = regia.monta(forte["battute"], [(p, 0) for b in forte["battute"] for p in b.split()], [0] * len(forte["battute"]), forte.get("immagini"), zona)
+    s = scena([gancio], .05, .2, tipo="apertura", riserva=protagonista(anteprima), generale=gancio + " " + " ".join(forte["battute"]), immagini=(forte.get("immagini") or [])[:1])
+    s["quadri"][0]["da"] = -1; s["quadri"][0]["figure"][0] = (-.4, s["quadri"][0]["figure"][0][1])                     # il primo fotogramma e gia pieno
+    fine = []
+    for i, x in enumerate(storie):
+        s = scena(x["battute"], .2, .22, immagini=x.get("immagini"), tipo="storia", serio=x.get("serio", False), tag=x["tag"], numero=len(storie) - i, passo=i, tot=len(storie))
+        if not x.get("serio"): fine.append(protagonista(s["quadri"]))
+    scena([domanda], .15, 1.0, tipo="chiusura", profilo=cfg["profilo_social"], emojis=list(dict.fromkeys(fine)))
     return scene
 
 
@@ -142,7 +146,7 @@ def crea_zona(zona, cfg, storico, uscita, scaricatore=N.scarica, adesso=None):
     for x in scelte: log(f"  [{x['tag']}] " + " / ".join(x["battute"]))
     aspetto(zona, oggi)
     with tempfile.TemporaryDirectory() as tmp:
-        voce = Voce(cfg, tmp); scene = copione(scelte, gancio, domanda, cfg, zona, voce)
+        voce = Voce(cfg, tmp); scene = copione([dict(battute=x["battute"], tag=x["tag"], immagini=x.get("immagini"), serio=x["storia"].seria) for x in scelte], gancio, domanda, cfg, zona, z["canale"], voce)
         log(f"Creo il video ({sum(x['durata'] for x in scene):.0f} secondi, voce: {voce.usata})")
         V.crea(scene, uscita / f"{zona}.mp4", tmp, cfg["musica"]); usata = voce.usata
     subprocess.run([V.ffmpeg(), "-y", "-v", "error", "-ss", "0.5", "-i", str(uscita / f"{zona}.mp4"), "-frames:v", "1", "-vf", "scale=720:-1", "-q:v", "4", str(uscita / f"{zona}.jpg")], check=True)
@@ -193,16 +197,7 @@ def crea_curiosita(cfg, storico, uscita, adesso=None, scarica=A.scarica_json):
     for x in fatti: log(f"  [{x['tag']}] " + " / ".join(x["battute"]))
     aspetto("curiosita", oggi)
     with tempfile.TemporaryDirectory() as tmp:
-        voce = Voce(cfg, tmp); scene = []; disegni = []
-        for x in fatti: disegni.append(VARIANTI.get(x["disegno"], x["disegno"]) if x["disegno"] in disegni else x["disegno"])
-
-        def scena(testi, anticipo, coda, **k):
-            a, parole, d = voce(" ".join(testi)); parole = [(p, t + anticipo) for p, t in parole]; inizi, i = [], 0
-            for t in testi: inizi.append(parole[min(i, len(parole) - 1)][1]); i += len(t.split())
-            scene.append(dict(k, zona="curiosita", canale=cfg["canale_extra"], parole=parole, frasi=inizi, audio=[(a, anticipo)] if a is not None else [], durata=anticipo + d + coda))
-        scena([gancio], .05, .25, tipo="apertura", disegni=disegni[::-1])
-        for i, x in enumerate(fatti): scena(x["battute"], .25, .3, tipo="storia", disegno=disegni[i], animale=bestia(x["emoji"], i), tag=x["tag"], emoji=x["emoji"], numero=len(fatti) - i)
-        scena([domanda], .2, 1.1, tipo="chiusura", profilo=cfg["profilo_social"], emojis=[x["emoji"] for x in fatti[-3:]])
+        voce = Voce(cfg, tmp); scene = copione(fatti, gancio, domanda, cfg, "curiosita", cfg["canale_extra"], voce)
         salva("curiosita", scene, cfg, uscita, tmp)
     st[g] = [x["chiave"] for x in fatti]; storico["curiosita"] = dict(sorted(st.items())[-120:])
     post = "\n".join([f"{gancio} 🤯", ""] + [f"{len(fatti) - i}. {x['emoji']} {x['tag']}" for i, x in enumerate(fatti)] + ["", f"{domanda} 💬", "", "#curiosita #losapevi #strano #perte #imparacontiktok", "", "Fonte: Wikipedia. Testi e voce realizzati con l'IA."])
@@ -223,8 +218,12 @@ def crea_intervista(cfg, storico, uscita, adesso=None):
             if a is not None: audio.append((V.robot(a) if c == "U" else a, t))
             parole += [(w, x + t, c) for w, x in p]; turni.append((t, t + d, c)); t += d + .14
             if stacco: stacchi.append(t); t += .85
+        quadri = []; k = 0
+        for (a, b, _), (_, testo, _) in zip(turni, battute):
+            w = testo.split(); q = regia.monta([testo], [(p, t0) for p, t0, _ in parole[k:k + len(w)]], [a], None, "intervista", riserva="")[0]; k += len(w)
+            if q["figure"][0][1]: q["luogo"] = regia.luogo_di(testo, regia.luogo_di(" ".join(x[1] for x in battute), "raggi")); quadri.append(q)
         ap, pp, dp = io(titolo + "."); scene = [dict(tipo="titolo", zona="intervista", canale="INTERVISTA A UN'IA", parole=[(p, x + .1) for p, x in pp], audio=[(ap, .1)] if ap is not None else [], durata=dp + .5, turni=[], stacchi=[])]
-        scene.append(dict(tipo="intervista", zona="intervista", canale="INTERVISTA A UN'IA", parole=parole, audio=audio, turni=turni, stacchi=stacchi, durata=t + .25))
+        scene.append(dict(tipo="intervista", zona="intervista", canale="INTERVISTA A UN'IA", parole=parole, audio=audio, turni=turni, stacchi=stacchi, quadri=quadri, durata=t + .25))
         a, p, d = io(domanda); scene.append(dict(tipo="chiusura", zona="intervista", canale="", parole=[(w, x + .2) for w, x in p], frasi=[], audio=[(a, .2)] if a is not None else [], durata=d + 1.3, profilo=cfg["profilo_social"], emojis=["🤖", "🎤", "😂"]))
         salva("intervista", scene, cfg, uscita, tmp, "0.9")
     st[g] = [tema]; storico["intervista"] = dict(sorted(st.items())[-45:])

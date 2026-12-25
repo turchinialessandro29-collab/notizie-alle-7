@@ -37,6 +37,7 @@ PESANTI = re.compile(r"\b(drone\b|droni\b|abbatt|spazio aereo|militar|missil|ese
     r"region[ie]\b|scioper|licenzi|crisi|truff|drog|denunc|malat|tumor|cancro|infez|sintom|vaccin|strage|mafi|croll|terremot|alluvion|smog|tass[ae]\b|"
     r"elezion|violenz|condann|carabinier|polizia|procura|addio|lutto|funeral|cordoglio|eredita|hacker|infettat|sequestr|estorsion|sfrutt|"
     r"bugiard|nudo|sacrific|massacr|cadaver|ricover|soccors|pensionat|inps|emendament|legge\b|bce\b|ucrain|russia|iran\b|israel|gaza|"
+    r"covid|influenza\b|virus|rubat[oaie]\b|\bruba(no)?\b|furt[oi]\b|ladr[oi]\b|rapin|minacci|"
     r"richiam|ritir[oi]|patteggi|processo|accus|insorg|impren|azienda|vertenza|insegui|manutenz|edilizi)")
 
 

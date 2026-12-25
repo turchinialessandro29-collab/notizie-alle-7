@@ -10,14 +10,15 @@ GANCI = {"gioco": "Se giochi, questa ti riguarda.", "tech": "Occhio al telefono,
          "eventi": "Non sai cosa fare? Senti qua.", "mare": "Aria di mare in arrivo.", "citta": "Succede proprio in città."}
 SCHEMA = {"type": "object", "required": ["gancio", "storie", "domanda"], "properties": {
     "gancio": {"type": "string"}, "domanda": {"type": "string"},
-    "storie": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "object", "required": ["id", "etichetta", "emoji", "battute"], "properties": {
+    "storie": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "object", "required": ["id", "etichetta", "emoji", "battute", "immagini"], "properties": {
         "id": {"type": "integer"}, "etichetta": {"type": "string"}, "emoji": {"type": "string"},
-        "battute": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}}}}}}}
+        "battute": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}}, "immagini": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}}}}}}}
 REGOLE = """Scrivi il testo parlato di un video verticale di un minuto per TikTok e Reels, in italiano. Pubblico: ragazzi dai 14 anni in su, ma deve piacere anche agli adulti.
 Tono: un amico sveglio che racconta una cosa curiosa. Dai del tu. Frasi brevi, parole semplici, ritmo, un po' di ironia. MAI tono da telegiornale, MAI burocratese, niente slang forzato, niente "ragazzi", niente "incredibile".
 Scegli dalla lista le {n} storie che fanno più venire voglia di ascoltare, diverse tra loro. La più forte va per ULTIMA.
-- gancio: una frase di massimo 12 parole che incuriosisce anticipando la storia più forte, senza svelarla.
+- gancio: massimo 9 parole. È la frase che decide se la gente resta: di' subito la cosa più strana o sorprendente della storia più forte, con un dettaglio concreto (chi, cosa o numero), e lascia aperto il finale. Mai "Hai mai sentito parlare di", mai "Sapevi che".
 - battute: 2 o 3 frasi per storia, massimo 14 parole l'una. Prima il fatto, detto in modo curioso e chiaro; l'ultima è una chiusura simpatica.
+- immagini: per OGNI battuta, nello stesso ordine, 1 o 2 emoji delle cose concrete che si vedono in quella frase (oggetti, animali, mestieri, edifici). Mai faccine, cuori o simboli.
 - etichetta: 1-3 parole. emoji: una sola.
 - domanda: rivolgiti a chi guarda (tu); una domanda facile e divertente per far commentare, massimo 12 parole, legata a una delle storie.
 REGOLA PIÙ IMPORTANTE: usa solo fatti scritti nel materiale. Non inventare numeri, date, nomi, luoghi o dettagli. Se un dettaglio manca, non dirlo. Scrivi con parole tue, non copiare i titoli.
@@ -65,6 +66,7 @@ def chiedi(modello, testo, giro, schema=None, quanti=1300, calore=None):
 
 
 def pulito(t):
+    t = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"^\s*(AGI|ANSA|ADNKRONOS|\(ANSA\))\s*[-–]\s*", "", t or ""))
     t = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F*#_\"“”«»]", "", t or "")
     t = re.sub(r"\s+", " ", t).strip()
     return t if not t or t[-1] in ".!?" else t + "."
@@ -109,7 +111,7 @@ def semplice(s):
     """Testo di riserva, senza IA."""
     titolo = titolo_chiaro(s)
     if s.seria:
-        return dict(storia=s, tag=s.etichetta, emoji="", battute=["Prima, una cosa importante.", pulito(titolo)] + ([pulito(sobrio(s.testo))] if sobrio(s.testo) else []))
+        return dict(storia=s, tag=s.etichetta, emoji="", battute=["Adesso una cosa seria.", pulito(titolo)] + ([pulito(sobrio(s.testo))] if sobrio(s.testo) else []))
     corpo = [pulito(titolo)] + ([pulito(s.testo)] if s.testo and len(titolo) + len(s.testo) < 190 else [])
     return dict(storia=s, tag=s.etichetta, emoji=EMOJI[s.cat], battute=["Questa vale un minuto." if s.etichetta == "OGGI" else GANCI[s.cat]] + corpo)
 
@@ -155,7 +157,7 @@ def ricontrolla(m, scelte, log):
             v = scelte[fatte[x["n"]]]; b = [pulito(q) for q in x["battute"] if pulito(q)]; fonte = materiale(v["storia"])
             if " ".join(b) == " ".join(v["battute"]): continue
             if len(b) < 2 or max(map(len, b)) > 150 or sum(map(len, b)) > 320 or fedele(b, fonte) or not concreto(b, fonte): log(f"  correzione non usata: {' '.join(b)}"); continue
-            log(f"  corretto: {' '.join(v['battute'])} -> {' '.join(b)}"); v["battute"] = b
+            log(f"  corretto: {' '.join(v['battute'])} -> {' '.join(b)}"); v["immagini"] = v.get("immagini") if len(b) == len(v["battute"]) else None; v["battute"] = b
     except Exception as e:
         log(f"  seconda lettura non riuscita ({type(e).__name__})")
     return scelte
@@ -183,12 +185,12 @@ def scrivi(tutte, cfg, zona, log):
                     if err: log(f"  scartato un testo: {err}"); scelte.append(semplice(s)); continue
                     tag = pulito(x["etichetta"]).strip(".!?").upper()
                     if not 2 < len(tag) <= 20 or fedele([tag.capitalize()], materiale(s)): tag = s.etichetta
-                    scelte.append(dict(storia=s, tag=tag, emoji=EMOJI[s.cat] if len(x["emoji"].strip()) not in (1, 2) else x["emoji"].strip(), battute=b, ia=True))
+                    scelte.append(dict(storia=s, tag=tag, emoji=EMOJI[s.cat] if len(x["emoji"].strip()) not in (1, 2) else x["emoji"].strip(), battute=b, immagini=x.get("immagini"), ia=True))
                 if len(scelte) < n: raise ValueError("poche storie")
                 buone = sum("ia" in x for x in scelte)
                 if buone < n - 1 and giro == 0: continue
                 scelte = ricontrolla(m, scelte, log); buone = sum("ia" in x for x in scelte)
-                fonte = " ".join(materiale(x["storia"]) for x in scelte); finali = serie + scelte
+                fonte = " ".join(materiale(x["storia"]) for x in scelte); meta = min(2, len(scelte) // 2); finali = scelte[:meta] + serie + scelte[meta:]
                 g, d = pulito(r["gancio"]), pulito(r["domanda"])
                 if len(g) > 95 or fedele([g], fonte) or not collegato(g, fonte): log(f"  gancio scartato: {g}"); g = ""
                 if len(d) > 100 or "?" not in d or fedele([d], fonte) or re.search(r"\bse \w+ss[ie]\b.*rei\b", d.lower()): d = ""
@@ -198,7 +200,7 @@ def scrivi(tutte, cfg, zona, log):
                 return finali, g or gancio(luogo, finali), d or domanda(finali), bool(buone)
             except Exception as e:
                 log(f"  risposta non valida ({type(e).__name__}: {str(e)[:100]})")
-    scelte = serie + [semplice(s) for s in sorted(cand[:n], key=lambda s: s.punti)]
+    scelte = [semplice(s) for s in sorted(cand[:n], key=lambda s: s.punti)]; meta = min(2, len(scelte) // 2); scelte = scelte[:meta] + serie + scelte[meta:]
     for i, x in enumerate(scelte):
         if any(y["battute"][0] == x["battute"][0] for y in scelte[:i]): x["battute"][0] = "E non è finita qui."
     return scelte, gancio(luogo, scelte), domanda(scelte), False

@@ -1,0 +1,474 @@
+# figura: parole (radici con * alla fine). Prima le parole precise, poi quelle generiche.
+@animali
+octopus: polpo polpi
+penguin: pinguin*
+dolphin: delfin*
+turtle: tartarug*
+cat: gatto gatti gatta gattin* felin*
+dog: cane cani cagnolin* cuccioli cucciolo
+horse: cavallo cavalli purosangue
+racing-car: formula1 monoposto ferrari
+otter: lontr*
+bear: orso orsi orsa
+wolf: lupo lupi
+elephant: elefant*
+lion: leone leoni
+tiger: tigre tigri
+sauropod: dinosaur* paleontolog* brontosaur*
+t-rex: tirannosaur* t-rex
+snake: serpent*
+shark: squal*
+whale: balena balene
+fish: pesce pesci
+bird: uccello uccelli gabbian*
+owl: gufo civetta
+honeybee: api ape alveare
+mosquito: zanzar*
+monkey: scimmi*
+cow-face: mucca mucche toro tori
+pig: maiale maiali
+chicken: gallin* pollo polli
+rabbit: coniglio conigli lepre
+duck: anatra anatre papera
+frog: rana rane
+snail: lumac* chiocciol*
+butterfly: farfall*
+kangaroo: cangur*
+koala: koala
+hedgehog: riccio
+paw-prints: vombat*
+fox: volpe volpi
+rat: topo topi ratto
+panda: panda
+camel: cammell* dromedar*
+crab: granchi*
+@persone
+santa-claus: "babbo natale"
+person-with-crown: re regina sovran*
+moai: faraon* ramses statuin* statua statue scultur*
+man-artist: pittor* artista artisti picasso murales murale
+paintbrush: dipint* dipingere
+framed-picture: quadro quadri mostra mostre opere capolavor*
+clapper-board: film regist* cinematograf* lungometragg* clip videoclip
+cinema: cinema multisala proiezion* fulgor
+performing-arts: attore attrice attori teatro teatrale spettacol* recit*
+singer: cantant* rapper canta cantare cantato popstar pezzali vasco
+microphone: concert* tour palasport karaoke canzon* brano brani album
+guitar: chitarr* musica musicist* band
+man-police-officer: polizi* carabinier* agente agenti vigil* finanza questura
+man-scientist: scienziat* ricercator* studios* ricercatori professor* astronom* mit
+woman-scientist: scienziata scienziate ricercatrice docente
+health-worker: medic* infermier* dottore dottoress* chirurg*
+firefighter: pompier* "vigili del fuoco"
+man-cook: cuoco cuochi chef cucina cucinare ricett*
+student: student* alunn* universitar* laurea laure*
+teacher: insegnant* maestr* lezion*
+judge: giudic* tribunal* process* sentenz* magistrat*
+man-office-worker: imprenditor* manager titolare politic* premier president* ministr* governo sindac* ceo
+military-helmet: militar* soldat* esercito generale guardia
+astronaut: astronaut*
+detective: detective indagin* investigator* misterios*
+ninja: ladr* rapin* furto furti ruba rubato rubata complice
+person-running: corsa corre correre maraton* corridor*
+person-surfing: surf surfist*
+person-swimming: nuot* nuotator* piscina
+person-biking: ciclist* biciclett* bici pedal* giro
+skier: sci sciare sciator* slalom
+person-lifting-weights: palestra pesi
+man-dancing: ballerin*
+people-hugging: abbracci*
+gente-gruppo: famigli* parent* comunita amici amic*
+baby: neonat* bambin* bimb* figlio figlia
+grinning-face: rider* risat* sorris*
+ring-buoy: bagnin* salvataggi* salvato soccors*
+goal-net: portier*
+person-raising-hand: volontar*
+gente-gruppo: pubblico folla spettatori
+older-person: nonna nonno nonni anzian*
+person-in-tuxedo: sposo matrimoni* nozze
+robot: robot "intelligenza artificiale" chatbot npc androide openai altman
+alien: alien* extraterrestr* ufo
+@luoghi_e_cose
+hotel: hotel albergo alberghi grandhotel
+locked: cassafort* sicurezza lucchett*
+sauropod: collo
+christmas-tree: natal* natalizi*
+star: stella stelle presep*
+glowing-star: betlemme
+gem-stone: tesor* gioiell* diamant*
+crown: corona
+wrapped-gift: regalo regali dono pacco
+video-game: videogioc* videogam* console playstation ps5 ps6 xbox nintendo switch gta gamer joypad controller
+television: televisor* tv televisione tele
+film-projector: serie netflix puntata
+popcorn: popcorn
+mobile-phone: telefon* smartphone cellular* iphone android app whatsapp instagram tiktok social
+laptop: computer pc portatile software internet web sito online digital*
+camera: foto fotograf* paparazz* selfie
+video-camera: video ripres* telecamer*
+newspaper: giornal* giornalist* quotidian*
+rocket: razzo razzi starship spacex astronav* missione
+satellite: satellit*
+ringed-planet: pianet* saturno marte venere giove orbite orbita
+globe-showing-europe-africa: terrestre pianeta
+full-moon: luna
+sun: sole solare estate estiv*
+milky-way: galassi* univers* spazio cosmo
+telescope: telescop* astronomia
+microscope: laborator* studio studi analisi ricerca scopert* scoperta
+magnifying-glass-tilted-left: scopert* trovat* ritrovat* cerca cercano indizi segreto segreti mistero caccia
+dna: dna genetic*
+brain: cervell* mente memoria
+heart-suit: cuore cuori
+drop-of-blood: sangue
+tooth: dent*
+airplane: aereo aerei volo voli aeroport* turbolenz*
+high-speed-train: treno treni metromare ferrovi* stazione metro
+bus: autobus bus pullman
+automobile: auto automobile macchina macchine guidare
+motorcycle: moto motogp motocicl*
+sailboat: barca barche vela veliero
+passenger-ship: nave navi crociera
+delivery-truck: camion furgon*
+motorway: strada strade autostrad* casello traffico coda
+bridge-at-night: ponte ponti
+construction: cantiere lavori costruzion* costru*
+brick: mattone mattoni muro murale barile chiodi
+houses: quartier* borgo paese case casa
+office-building: edifici* palazzo palazzi grattacieli* sede
+classical-building: museo musei istituzion* parlament* agenzia legge leggi tempio
+castle: castello castelli rocca
+church: chiesa duomo cattedral* basilic*
+school: scuola scuole
+stadium: stadio stadi
+hospital: ospedal*
+amphora: tomba tombe archeolog* egitt* saqqara scavi mosaic* anfora reperti antic*
+scroll: storia storic* pergamena documento documenti trattato
+bookmark-tabs: lista elenco
+open-book: libro libri romanzo lettur* leggere
+trophy: vittori* vinc* vinto premio premi record campion* trofeo coppa supercoppa trionf*
+soccer-ball: calcio gol calciator* pallone partita campionato campetto juventus inter milan lazio napoli
+basketball: basket canestr* pallacanestro dole
+volleyball: volley pallavolo
+tennis: tennis sinner racchett*
+chequered-flag: gara
+stopwatch: minuti secondi veloc*
+calendar: settiman* domenica sabato
+hourglass-done: secoli millenni aspett* attesa
+money-bag: euro soldi denaro centesimi incass* costa affitto prezzo guadagn* bottino stipendi*
+credit-card: pagament* bancomat acquist* spesa
+shopping-cart: compra* comprato saldi negozi negozio supermercat* venduto vendit*
+hammer: asta aste
+couch-and-lamp: arredi mobili divano mobile
+ticket: bigliett* ingress* prenot*
+party-popper: festa feste festegg* capodanno compleanno carnevale
+fireworks: fuochi botti
+pizza: pizza pizze pizzeria
+flatbread: piadin*
+croissant: brioche* cornett* colazione
+spaghetti: pasta spaghett* tagliatell* cappellett* lasagn*
+fork-and-knife-with-plate: ristorant* ristorator* cena cenon* pranz* mangi* piatto piatti menu
+soft-ice-cream: gelat*
+birthday-cake: torta torte dolce dolci panettone pandoro
+chocolate-bar: cioccolat*
+hot-beverage: caffe cappuccino tisana
+beer-mug: birra birre pub
+wine-glass: vino vini cantina
+cheese-wedge: formagg* squacquerone parmigiano
+banana: banana banane
+strawberry: fragola fragole
+red-apple: mela mele
+lemon: limone limoni
+grapes: uva vendemmia
+tangerine: arancia arance mandarin*
+baguette-bread: pane forno panificio
+cooking: uovo uova frittata
+beach-with-umbrella: spiagg* ombrellon* riviera mare lido vacanz*
+water-wave: onda onde maregg* oceano adriatico nazare
+snowflake: neve nevic* gelo freddo inverno
+ice: ghiaccio ghiacci iceberg ghiacciat*
+cloud-with-rain: pioggia piogge maltempo
+high-voltage: fulmin* elettric* corrente energia luce
+wind-face: vento bora
+rainbow: arcobalen*
+fire: fuoco fiamme
+volcano: vulcan* eruzion* etna
+mountain: montagn* alpi appennin* dolomiti vetta
+deciduous-tree: albero alberi bosco boschi foresta parco parchi giardin*
+sunflower: fiore fiori girasol*
+seedling: piant* ambiente ambiental* clima climatic* sostenibil*
+rock: pietra pietre roccia rocce minerale
+wood: legno
+light-bulb: idea idee lampadin* luci invenzion* inventat* brevett*
+speech-balloon: lingua lingue parola parole soprannom*
+name-badge: cognome
+envelope: lettera lettere mail
+handshake: accord* intesa pace tregua
+dove: tregua pace
+balance-scale: giustizia diritt* equilibr*
+key: chiave chiavi
+door: portone
+bed: dorm* letto sonno
+skis: snowboard
+gloves: guant*
+glasses: occhiali
+t-shirt: maglia maglietta
+running-shoe: scarpe scarpa sneaker*
+necktie: moda sfilata vestit*
+wastebasket: rifiuti spazzatura raccolta ecoself smarty
+droplet: acqua
+antenna-bars: rete segnale antenna
+satellite-antenna: parabolica
+magic-wand: magia magic* mago
+ferris-wheel: giostr* "ruota panoramica" lunapark
+circus-tent: circo tendone
+game-die: tombola gioco giochi dado
+chart-increasing: aument* cresc* boom rialzo superat* supera
+chart-decreasing: calo cala flop ribasso crollo "andata male" diminu*
+toilet: bagno gabinetto wc cacca
+scissors: forbici parrucchier* taglio
+syringe: vaccin*
+broom: pulizie pulire polvere
+ghost: fantasm* infestat*
+tent: campeggio tenda
+hiking-boot: camminat* passeggiat* cammino trekking
+megaphone: annunci* appello protest* manifestazion* sciopero cartell*
+placard: cartelli
+ballot-box-with-ballot: elezion* voto votare referendum
+police-car: arrest* denunciat* denuncia rintracciat* questore
+@altri_animali
+giraffe: giraff*
+zebra: zebra zebre
+crocodile: coccodrill* alligator*
+rhinoceros: rinoceront*
+hippopotamus: ippopotam*
+gorilla: gorilla
+orangutan: orangotang*
+sloth: bradip*
+llama: alpaca alpaci
+seal: foca foche
+beaver: castor*
+raccoon: procion*
+skunk: puzzol*
+peacock: pavone pavoni
+flamingo: fenicotter*
+turkey: tacchin*
+rooster: gallo galli
+baby-chick: pulcin*
+swan: cigno cigni
+dove: colomba colombe piccion*
+parrot: pappagall*
+eagle: aquila aquile falco
+goose: oca oche
+blackbird: merlo merli
+scorpion: scorpion*
+spider: ragno ragni
+ant: formica formiche
+lady-beetle: coccinell*
+fly: mosche moscerin*
+worm: verme vermi
+beetle: scarabe* coleotter*
+lobster: aragost* astic*
+shrimp: gamber*
+squid: calamar* seppi* totan*
+jellyfish: medusa meduse
+blowfish: "pesce palla"
+tropical-fish: acquario
+spiral-shell: conchigli*
+oyster: ostric* cozze vongol*
+mammoth: mammut
+dodo: dodo
+moose: alce alci
+deer: cervo cervi capriol* renna renne
+boar: cinghial*
+goat: capra capre
+ewe: pecora pecore gregge
+bison: bisont* bufal*
+donkey: asino asini asinell*
+polar-bear: "orso polare" "orsi polari"
+bat: pipistrell*
+chipmunk: scoiattol*
+hamster: cricet*
+lizard: lucertol* gecko iguana
+unicorn: unicorn*
+dragon: drago draghi
+poodle: barboncin*
+badger: tassi
+@altri_mestieri
+farmer: contadin* agricoltor*
+man-mechanic: meccanic* officina
+man-pilot: pilota piloti comandante
+construction-worker: operai* muratori muratore
+man-factory-worker: fabbro saldatore
+man-technologist: programmator* sviluppator* hacker informatic* rockstar
+woman-office-worker: impiegat* segretari* sindaca imprenditrice
+woman-cook: cuoca
+person-superhero: supereroe supereroi eroe eroi
+person-mage: mago maghi stregone harry
+person-vampire: vampir*
+person-elf: elfo elfi folletto
+person-merpeople: siren*
+person-zombie: zombie zombi
+person-fairy: fata fate
+prince: principe principi
+princess: principess*
+woman-with-veil: sposa spose
+person-juggling: giocolier* giocoleria
+person-wrestling: lotta lottator* wrestling
+person-golfing: golf golfista
+person-rowing-boat: canott* remi remata
+person-in-lotus-position: yoga meditazion*
+person-climbing: scalat* arrampic* alpinist*
+person-playing-water-polo: pallanuot*
+person-playing-handball: pallamano
+person-cartwheeling: ginnast* acrobat*
+person-fencing: scherma schermid*
+snowboarder: snowboard*
+person-getting-haircut: barbier* acconciatur*
+person-in-bed: dormiva dormire
+person-walking: pedon* camminare cammina
+people-hugging: gemell*
+guard: sentinella
+older-person: pensionat* centenari*
+girl: bambina
+boy: bambino
+@altre_cose
+purse: portafogl* borsa borse
+watermelon: anguri* cocomer*
+pineapple: ananas
+cherries: cilieg*
+peach: pesche
+tomato: pomodor*
+potato: patata patate
+carrot: carota carote
+hot-pepper: peperoncin*
+mushroom: fungo funghi tartufo tartufi
+chestnut: castagn*
+olive: oliva olive olio
+hamburger: hamburger panino panini
+french-fries: patatine
+sushi: sushi
+steaming-bowl: brodo zuppa ramen
+cooked-rice: riso risotto
+doughnut: ciambell* bombolon* krapfen
+cookie: biscott*
+honey-pot: miele
+bottle-with-popping-cork: spumante champagne prosecco
+clinking-glasses: brind*
+cocktail-glass: cocktail aperitiv* spritz
+butter: burro
+bank: banca banche
+factory: fabbric* stabiliment*
+house: casetta
+derelict-house: abbandonat* rovine rudere
+statue-of-liberty: "statua della liberta"
+mount-fuji: fuji
+fountain: fontana fontane
+roller-coaster: "montagne russe"
+carousel-horse: carosell*
+tram: tram
+helicopter: elicotter*
+small-airplane: aeroplan*
+parachute: paracadut*
+speedboat: motoscaf*
+ferry: traghett*
+canoe: canoa kayak
+taxi: taxi tassist*
+ambulance: ambulanz*
+fire-engine: autopomp*
+tractor: trattor*
+motor-scooter: scooter vespa motorino
+kick-scooter: monopattin*
+skateboard: skate*
+roller-skate: pattini pattin*
+luggage: valigia valigie bagagl* viaggio viaggi viaggiator*
+alarm-clock: sveglia
+watch: orolog*
+comet: cometa comete
+shooting-star: "stella cadente" "stelle cadenti" meteor* asteroid*
+tornado: tornado
+umbrella: ombrell*
+snowman: "pupazzo di neve"
+balloon: palloncin*
+confetti-ball: coriandol*
+1st-place-medal: medagli* oro
+bowling: bowling
+ping-pong: "ping pong" "tennis tavolo" pingpong
+boxing-glove: boxe pugil*
+martial-arts-uniform: judo karate
+rugby-football: rugby
+baseball: baseball
+ice-hockey: hockey
+fishing-pole: pesca pescator* pescare
+diving-mask: immersion* subacque*
+kite: aquilon*
+puzzle-piece: puzzle rompicap*
+teddy-bear: peluche orsacchiott*
+chess-pawn: scacchi scacchist*
+artist-palette: tavolozz*
+sunglasses: "occhiali da sole"
+jeans: jeans
+socks: calzin*
+dress: abito abiti
+bikini: bikini costume
+backpack: zaino zaini
+high-heeled-shoe: tacchi
+womans-hat: cappell*
+ring: anello anelli
+bell: campana campane campanil*
+headphone: cuffie podcast
+radio: radio
+saxophone: sassofon* jazz
+trumpet: trombett*
+accordion: fisarmonic*
+musical-keyboard: pianofort* pianist*
+violin: violin* orchestra
+drum: tambur* batterist*
+telephone: centralino
+battery: batteria batterie
+printer: stampant*
+floppy-disk: floppy
+dvd: dvd
+candle: candel*
+books: libreria bibliotec* scrittor* scrittric*
+coin: moneta monete
+receipt: scontrin* bolletta bollette
+package: pacchi spedizion*
+pencil: matit* disegn*
+briefcase: lavoro lavorator* assunzion* contratt*
+bar-chart: sondaggi* statistic* classific*
+gear: ingranagg* meccanism*
+magnet: calamit* magnetic*
+ladder: "scala a pioli"
+test-tube: provett* esperiment*
+elevator: ascensor*
+mirror: specchi*
+bathtub: "vasca da bagno"
+soap: sapon*
+toothbrush: spazzolin*
+roll-of-paper: "carta igienica"
+bone: osso ossa scheletr* fossil*
+eyes: occhi occhio sguardo
+ear: orecchi*
+nose: naso nasi raffreddore
+tongue: gusto sapori sapore
+foot: piede piedi
+flexed-biceps: muscol* forza
+lungs: polmon* respir*
+thought-balloon: sogno sogni sogna*
+collision: esplo* scontro
+thermometer: temperatur* caldo gradi febbre
+@deboli
+paw-prints: animale animali zoo
+calendar: giorno giorni anno anni mese mesi data
+globe-showing-europe-africa: mondo terra mondiale
+hourglass-done: tempo ore secoli
+gente-gruppo: persone gente squadra giocatori colleghi cittadini residenti turisti
+gente-lui: uomo signore ragazzo giovane 40enne vicino marito
+gente-lei: donna signora ragazza moglie vicina
+gente: persona qualcuno cliente proprietario influencer
+name-badge: nome nomi
+speech-balloon: parla racconta
+light-bulb: progetto geniale
+thinking-face: perche strano strana assurdo
+sparkles: speciale unico unica

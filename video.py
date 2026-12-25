@@ -4,7 +4,7 @@ from pathlib import Path
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from disegni import *
-import stili
+import figure as F, regia, stili
 
 TEMA = {"rimini": dict(ombrelloni=(CORALLO, MARE, SOLE), grande=(SOLE, BIANCO), passaggio=(CORALLO, BIANCO), forte=CORALLO, fine=(CORALLO, SOLE)),
         "italia": dict(ombrelloni=(TRICOLORE[0], INK, TRICOLORE[1]), grande=(TRICOLORE[0], BIANCO), passaggio=(TRICOLORE[0], TRICOLORE[1]), forte=TRICOLORE[1], fine=(TRICOLORE[0], TRICOLORE[1])),
@@ -233,22 +233,33 @@ def camera(c, S, t, disegno, base=1.33):
     con_stile(c, td, disegna, serio)
 
 
+def sopra(c, S, Q, t):
+    """Numero grande e cartello del posto, nel momento in cui la voce li dice."""
+    if Q["cartello"] and t >= Q["cartello"][0] - .05:
+        u = t - Q["cartello"][0] + .05; _, w, _, _ = scritta(Q["cartello"][1], "t", 58, INK); adesivo(c, Q["cartello"][1], 60, 300, 58, CORALLO, BIANCO, -.02, molla(u / .28)); F.disegna(c, "round-pushpin", 60 + w + 95, 290 - 60 * math.exp(-u * 8), 110 * molla(u / .3), .1 * math.sin(t * 4))
+    if Q["numero"] and t >= Q["numero"][0] - .05:
+        s, p, extra = Q["numero"]; u = t - s + .05; y = 395; d = 200 if len(p) < 7 else 150; q = molla(u / .25) * (1 + .03 * math.sin(t * 6)); x = regia.conta(p, u)
+        adesivo(c, x, 540, y, d, SOLE, INK, -.03, q, True)
+        if extra: adesivo(c, extra.upper(), 540, y + d * .74 + 36, 66, INK, BIANCO, .02, molla((u - .1) / .25), True)
+
+
+def avanzamento(c, S, t):
+    if not S.get("tot"): return
+    n, k = S["tot"], S["passo"]; L = (960 - 10 * (n - 1)) / n
+    for i in range(n): x = 60 + i * (L + 10); rett(c, x, 118, L, 12, INK, .35); q = 1 if i < k else t / S["durata"] if i == k else 0; rett(c, x, 118, max(0, L * q), 12, BIANCO)
+
+
+def con_quadro(c, S, t):
+    tieni = []; con_stile(c, t, lambda p: tieni.append(regia.quadro(p, S, t))); return tieni[0]
+
+
 def scena_apertura(c, S, t):
-    n = int(t / .55) % len(S["disegni"]); camera(c, dict(frasi=[int(t / .55) * .55]), t, S["disegni"][n]); pannello(c, PANNELLO[S["disegni"][n]])
-    adesivo(c, S["canale"], 540, 1180, 92, SOLE, INK, -.035, molla((t + .12) / .3), True); karaoke(c, S, t, 1430, 130)
+    Q = con_quadro(c, S, t); pannello(c, regia.FASCIA[Q["luogo"]]); sopra(c, S, Q, t)
+    adesivo(c, S["canale"], 540, 1180, 84, SOLE, INK, -.035, molla((t + .2) / .3), True); karaoke(c, S, t, 1430, 130)
 
 
 def scena_storia(c, S, t):
-    camera(c, S, t, S["disegno"]); pannello(c, PANNELLO[S["disegno"]])
-    if S["emoji"]:
-        R = Random(S["numero"])
-        for i in range(12):                   # entrata delle emoji, diversa ogni giorno
-            f = (t - .05 * i) / 1.25; x0, giro, E = R.randint(80, 1000), (R.random() - .5) * 2, stili.oggi.get("entrata", "fontana"); a = i * math.pi / 6
-            if 0 < f < 1:
-                x, y = {"fontana": (x0, 1180 - 1250 * f + 420 * f * f), "esplosione": (540 + 760 * math.sin(f * 1.5) * math.cos(a), 640 + 760 * math.sin(f * 1.5) * math.sin(a)), "pioggia": (x0, -120 + 1300 * f * f), "spirale": (540 + 620 * f * math.cos(a + f * 6), 640 + 620 * f * math.sin(a + f * 6))}[E]
-                if y < 1150: posa_emoji(c, S["emoji"], x, y, 130, giro + t, 1 - f ** 4)
-        q = molla((t - 1.0) / .35)
-        posa_emoji(c, S["emoji"], 880, 1120 + 10 * math.sin(t * 5), 250 * q, .14 * math.sin(t * 3))
+    Q = con_quadro(c, S, t); pannello(c, INK if S.get("serio") else regia.FASCIA[Q["luogo"]]); avanzamento(c, S, t); sopra(c, S, Q, t)
     adesivo(c, S["tag"], 60, 1180, 66, BIANCO, INK, -.03, molla((t - .05) / .3)); adesivo(c, S["canale"], 60, 190, 40, SOLE, INK, 0)
     q = molla((t - .1) / .35); c.save(); c.translate(968, 206); c.scale(max(.01, q), max(.01, q)); cerchio(c, 6, 7, 62, INK, .35); cerchio(c, 0, 0, 62, CORALLO)
     posa(c, str(S["numero"]), "t", 82, BIANCO, 0, -62, centro=True); c.restore()
@@ -256,8 +267,10 @@ def scena_storia(c, S, t):
 
 
 def scena_chiusura(c, S, t):
-    T = TEMA[S["zona"]]; rett(c, 0, 0, W, H, T["fine"][0]); ombrellone(c, 540, 520, (290 + 16 * math.exp(-(t % .5) * 8)) * molla(t / .4), t * .5, T["fine"][1], BIANCO)
-    for i, e in enumerate(S["emojis"]): posa_emoji(c, e, 540 + 385 * math.cos(t * .9 + i * 2.1), 520 + 360 * math.sin(t * .9 + i * 2.1), 190 * molla((t - .2 - i * .12) / .35), .2 * math.sin(t * 4 + i))
+    T = TEMA[S["zona"]]; rett(c, 0, 0, W, H, T["fine"][0]); ombrellone(c, 540, 520, (290 + 16 * math.exp(-(t % .5) * 8)) * molla(t / .4), t * .5, T["fine"][1], BIANCO); ff = S["emojis"]; n = max(1, len(ff))
+    for i, e in enumerate(ff):                       # tornano i protagonisti di tutte le storie
+        x, y, l = 540 + 350 * math.cos(t * .7 + i * 6.283 / n), 540 + 330 * math.sin(t * .7 + i * 6.283 / n), 250 * molla((t - .15 - i * .1) / .35)
+        F.disegna(c, e, x, y, l, .12 * math.sin(t * 4 + i), tipo=i) if F.esiste(e) else posa_emoji(c, e, x, y, l * .76, .2 * math.sin(t * 4 + i))
     karaoke(c, S, t, 1200, 132); q = molla((t - 1) / .3); adesivo(c, S["profilo"] or "SCRIVILO NEI COMMENTI", 540, 1455, 62, BIANCO, INK, .03 * math.sin(t * 6), q, True)
 
 
@@ -274,12 +287,14 @@ def persona(c, x, y, bocca, parla, t):
         if A["collo"] == "cravatta": c.move_to(x - 13, y + 172); c.line_to(x + 13, y + 172); c.line_to(x + 20, y + 270); c.line_to(x, y + 292); c.line_to(x - 20, y + 270); c.close_path(); c.fill()
     elif A["collo"] == "bretelle":
         for s in (-1, 1): rett(c, x + s * 78 - 11, y + 172, 22, 400, INK)
+    elif A["collo"] == "sciarpa": pass
     elif A["collo"] == "maglia":
         for i in range(4): rett(c, x - 150, y + 235 + i * 62, 300, 22, BIANCO)
     rett(c, x - 36, y + 90, 72, 80, ombra)
     if A["collo"] == "papillon":
         for s in (-1, 1): col(c, SOLE); c.move_to(x, y + 178); c.line_to(x + s * 58, y + 148); c.line_to(x + s * 58, y + 210); c.close_path(); c.fill()
         cerchio(c, x, y + 179, 13, INK)
+    if A["collo"] == "sciarpa": ovale(c, x, y + 160, 96, 40, SOLE); rett(c, x + 26, y + 170, 50, 150, SOLE); rett(c, x + 26, y + 270, 50, 16, CORALLO)
     if A["collo"] == "collana":
         for i in range(-4, 5): cerchio(c, x + i * 15, y + 196 - abs(i) * abs(i) * 2.2, 10, BIANCO)
     c.save(); c.translate(x, y); c.scale(1, 1.12); cerchio(c, 0, 0, 118, pelle); c.restore()
@@ -290,9 +305,18 @@ def persona(c, x, y, bocca, parla, t):
     # frangia o taglio
     if tg == 0: col(c, pelo); c.move_to(x - 122, y - 10); c.curve_to(x - 150, y - 170, x + 20, y - 200, x + 80, y - 140); c.curve_to(x + 150, y - 130, x + 130, y - 40, x + 121, y - 8); c.curve_to(x + 90, y - 70, x + 20, y - 60, x - 30, y - 82); c.curve_to(x - 70, y - 90, x - 110, y - 60, x - 122, y - 10); c.fill()
     elif tg == 1 or tg == 2: col(c, pelo); c.move_to(x - 124, y); c.curve_to(x - 150, y - 190, x + 150, y - 190, x + 124, y); c.curve_to(x + 112, y - 62, x + 60, y - 74, x, y - 74); c.curve_to(x - 60, y - 74, x - 112, y - 62, x - 124, y); c.fill()
-    else:
+    elif tg == 4:                                            # cresta
+        for i in range(7): col(c, pelo); X = x - 62 + i * 20; h = 70 + 46 * math.sin(math.pi * i / 6); c.move_to(X - 20, y - 108); c.line_to(X - 6, y - 112 - h); c.line_to(X + 22, y - 108); c.close_path(); c.fill()
+        ovale(c, x, y - 112, 76, 22, pelo)
+    elif tg == 3:
         for i in range(11): a = math.pi * (1 + i / 10); cerchio(c, x + 112 * math.cos(a), y - 34 + 100 * math.sin(a), 42, pelo)
     if A["extra"] == "cappello": col(c, A["giacca"]); c.arc(x, y - 76, 118, math.pi, 0); c.close_path(); c.fill(); rett(c, x - 20, y - 92, 190, 24, INK); cerchio(c, x, y - 192, 16, SOLE)
+    if A["extra"] == "cuffie":
+        col(c, INK); c.set_line_width(20); c.new_path(); c.arc(x, y - 14, 136, math.pi * 1.02, math.pi * 1.98); c.stroke()
+        for s in (-1, 1): rett(c, x + s * 128 - 24, y - 34, 48, 92, SOLE)
+    if A["extra"] == "fiore":
+        for i in range(6): cerchio(c, x + 92 + 24 * math.cos(i * 1.047), y - 104 + 24 * math.sin(i * 1.047), 18, CORALLO)
+        cerchio(c, x + 92, y - 104, 15, SOLE)
     ch = .1 if t % 3.1 < .13 else 1
     for s in (-1, 1):
         if A["occhiali"] != "sole": c.save(); c.translate(x + s * 44 + 8, y - 2); c.scale(1, ch); cerchio(c, 0, 0, 24, BIANCO); cerchio(c, 7, 0, 13, INK); c.restore()
@@ -309,6 +333,22 @@ def persona(c, x, y, bocca, parla, t):
     if A["extra"] == "baffi":
         for s in (-1, 1): col(c, pelo); c.move_to(x + 6, y + 44); c.curve_to(x + 6 + s * 30, y + 34, x + 6 + s * 62, y + 44, x + 6 + s * 74, y + 28); c.curve_to(x + 6 + s * 66, y + 72, x + 6 + s * 20, y + 66, x + 6, y + 54); c.close_path(); c.fill()
     c.save(); c.translate(x + 6, y + 74); c.scale(1, .16 + .75 * bocca); cerchio(c, 0, 0, 33, "#C4364A" if dn else "#7A2B22"); c.restore()
+
+
+def gente(c, chi, x, y, lato, rot, specchio, sy, tipo):
+    """Persone inventate, sempre diverse: da sole o in gruppo."""
+    base = stili.oggi.get("seme", 1) * 31 + tipo * 7; t = getattr(c, "tempo", 0) or 0; prima = stili.oggi.get("persona")
+    posti = [(-330, -50, .8), (330, -50, .8), (0, 0, 1)] if chi == "gente-gruppo" else [(0, 0, 1)]; q = lato / (780 if chi == "gente-gruppo" else 640)
+    try:
+        for i, (dx, dy, k) in enumerate(posti):
+            stili.oggi["persona"] = stili.umano(base + i, None if chi in ("gente", "gente-gruppo") else chi == "gente-lei")
+            c.save(); c.translate(x, y); c.rotate(rot); c.scale((-q if specchio else q) * k, q * sy * k); c.translate(dx / k, (dy + (374 if chi == "gente-gruppo" else 307)) / k - 230); c.rectangle(-230, -420, 460, 650); c.clip(); c.new_path(); c.translate(0, -120); persona(c, 0, 0, 0, False, t + i); c.restore()
+    finally:
+        if prima is None: stili.oggi.pop("persona", None)
+        else: stili.oggi["persona"] = prima
+
+
+F.disegna_gente = gente
 
 
 def muso(c, w, bocca, parla, ride, t, k="#5FE0CE"):
@@ -363,6 +403,41 @@ def robottino(c, x, y, bocca, parla, ride, t):
     elif forma == "aspirapolvere":
         col(c, "#5B3FA0"); c.set_line_width(44); c.move_to(120, 170); c.curve_to(250, 60, 210, -190, 40 + 20 * math.sin(t * 4), -230); c.stroke(); rett(c, -60 + 20 * math.sin(t * 4), -262, 130, 52, INK)
         ovale(c, 0, 330, 215, 200, "#5B3FA0"); ovale(c, 0, 40, 190, 165, "#7355BC"); rett(c, -190, 190, 380, 26, SOLE); ovale(c, 0, 40, 142, 118, INK); c.save(); c.translate(0, 44); muso(c, 220, bocca, parla, ride, t); c.restore()
+    elif forma == "moka":
+        col(c, G); c.move_to(-120, 150); c.line_to(-165, -170); c.line_to(165, -170); c.line_to(120, 150); c.close_path(); c.fill(); col(c, S1); c.move_to(-165, -170); c.line_to(-235, -120); c.line_to(-152, -90); c.close_path(); c.fill(); rett(c, -135, 150, 270, 34, INK); col(c, G); c.move_to(-120, 184); c.line_to(120, 184); c.line_to(170, 560); c.line_to(-170, 560); c.close_path(); c.fill()
+        c.save(); c.translate(0, -170 - (26 * abs(math.sin(t * 9)) if ride else 12 * bocca)); col(c, S1); c.move_to(-165, 0); c.line_to(0, -58); c.line_to(165, 0); c.close_path(); c.fill(); cerchio(c, 0, -70, 24, CORALLO); c.restore()
+        col(c, INK); c.set_line_width(34); c.move_to(150, -110); c.curve_to(275, -120, 270, 60, 205, 90); c.stroke(); rett(c, -112, -118, 224, 200, INK); c.save(); c.translate(0, -16); muso(c, 220, bocca, parla, ride, t, SOLE); c.restore()
+        for i in range(3): f = (t * .7 + i / 3) % 1; cerchio(c, -200 + 20 * math.sin(t * 3 + i * 2), -150 - 120 * f, 14 + 16 * f, BIANCO, .8 * (1 - f))
+    elif forma == "semaforo":
+        rett(c, -26, 190, 52, 400, S1); rett(c, -120, -250, 240, 470, "#46557A"); acceso = 0 if ride else 1 if parla else 2
+        for i, (k, spento) in enumerate(((CORALLO, "#5A2A28"), (SOLE, "#5C4A22"), ("#3FC1B0", "#1F4A48"))): col(c, S1); rett(c, -140, -205 + i * 150, 280, 14, S1); cerchio(c, 0, -165 + i * 150, 62, k if i == acceso else spento)
+        c.save(); c.translate(0, -165 + acceso * 150); muso(c, 105, bocca, parla, ride, t, INK); c.restore()
+    elif forma == "radio":
+        col(c, S1); c.set_line_width(12); c.move_to(120, -120); c.line_to(200 + 12 * math.sin(t * 7), -270); c.stroke(); cerchio(c, 200 + 12 * math.sin(t * 7), -275, 18, spia); rett(c, -195, -130, 390, 300, "#C98A4B"); rett(c, -195, -130, 390, 22, "#9A6240"); rett(c, -170, -90, 220, 170, INK); c.save(); c.translate(-60, -2); muso(c, 205, bocca, parla, ride, t, "#5FE0CE"); c.restore()
+        q = 1 + .12 * bocca; cerchio(c, 122, -10, 62 * q, INK); cerchio(c, 122, -10, 44 * q, S1); cerchio(c, 122, -10, 18, INK)
+        for i in range(4): cerchio(c, -130 + i * 62, 126, 18, [CORALLO, SOLE, BIANCO, "#3FC1B0"][i])
+        rett(c, -230, 170, 460, 420, "#7B4A2E")
+    elif forma == "microonde":
+        rett(c, -215, -150, 430, 330, BIANCO); rett(c, -190, -122, 290, 274, INK); c.save(); c.translate(-45, 12); muso(c, 250, bocca, parla, ride, t, SOLE if not ride else CORALLO); c.restore(); rett(c, 118, -122, 78, 50, "#0D3B2E"); cerchio(c, 138 + int(t * 3) % 3 * 19, -97, 7, "#5FE0CE")
+        for i in range(6): cerchio(c, 138 + (i % 2) * 38, -40 + (i // 2) * 46, 14, G)
+        rett(c, 120, 112, 74, 34, CORALLO); rett(c, -215, 180, 430, 20, S1); rett(c, -240, 200, 480, 400, "#7CC7C4")
+    elif forma == "sveglia":
+        z = 14 * math.sin(t * 40) if ride else 0
+        for s in (-1, 1): c.save(); c.translate(s * 110 + z, -165); c.rotate(s * .5); col(c, SOLE); c.arc(0, 0, 66, math.pi, 0); c.close_path(); c.fill(); c.restore(); col(c, INK); c.set_line_width(26); c.move_to(s * 95, 140); c.line_to(s * 145, 215); c.stroke()
+        rett(c, -10 + z, -225, 20, 50, INK); cerchio(c, z, 0, 180, CORALLO); cerchio(c, z, 0, 148, BIANCO)
+        for i in range(12): a = i * math.pi / 6; cerchio(c, z + 126 * math.cos(a), 126 * math.sin(a), 7, INK)
+        c.save(); c.translate(z, 8); muso(c, 205, bocca, parla, ride, t, INK); c.restore(); rett(c, -190, 212, 380, 380, "#5B3FA0")
+    elif forma == "ventilatore":
+        rett(c, -18, 150, 36, 300, S1); cerchio(c, 0, 0, 195, S1); cerchio(c, 0, 0, 178, "#DCEBF5"); v = t * (22 if parla or ride else 7)
+        for i in range(4): c.save(); c.rotate(v + i * math.pi / 2); ovale(c, 92, 0, 84, 40, MARE); c.restore()
+        cerchio(c, 0, 0, 100, INK); c.save(); c.translate(0, 6); muso(c, 150, bocca, parla, ride, t); c.restore(); ovale(c, 0, 440, 170, 60, S1)
+    elif forma == "stampante":
+        e = 90 * (.5 + .5 * math.sin(t * 2)) if parla or ride else 30; rett(c, -105, -235, 210, 130, BIANCO); rett(c, -195, -130, 390, 270, G); rett(c, -195, -130, 390, 30, S1); rett(c, -160, -80, 320, 160, INK); c.save(); c.translate(0, 4); muso(c, 230, bocca, parla, ride, t); c.restore(); rett(c, -130, 128, 260, 16, INK); rett(c, -110, 140, 220, 40 + e, BIANCO)
+        for i in range(3): rett(c, -85, 152 + i * 24, 130 + 20 * (i % 2), 8, CORALLO if i == 0 else S1) if 40 + e > 30 + i * 24 else None
+        rett(c, -240, 230, 480, 380, "#C98A4B")
+    elif forma == "lampada":
+        luce = parla or ride; col(c, SOLE, .3 if luce else .1); c.move_to(-120, 30); c.line_to(120, 30); c.line_to(260, 480); c.line_to(-260, 480); c.close_path(); c.fill(); rett(c, -14, 30, 28, 330, S1); ovale(c, 0, 380, 130, 44, CORALLO)
+        col(c, SOLE if luce else "#E0A458"); c.move_to(-110, -230); c.line_to(110, -230); c.line_to(205, 60); c.line_to(-205, 60); c.close_path(); c.fill(); c.save(); c.translate(0, -60); muso(c, 215, bocca, parla, ride, t, INK); c.restore(); rett(c, -205, 48, 410, 22, CORALLO)
     else:                                                    # frigo
         rett(c, -168, -245, 336, 800, "#7CC7C4"); rett(c, -168, 165, 336, 12, INK); rett(c, 122, -40, 20, 130, BIANCO); rett(c, 122, 200, 20, 120, BIANCO)
         for X, Y, k in ((-110, 225, CORALLO), (-40, 250, SOLE), (20, 215, BIANCO)): c.save(); c.translate(X, Y); c.rotate(.2 * math.sin(X)); rett(c, -24, -24, 48, 48, k); c.restore()
@@ -388,6 +463,10 @@ def _studio(c, S, t, chi, bocca, ride, z, fx):
     cerchio(c, 540, 560, 330, "#6A48B4"); cerchio(c, 540, 560, 300, "#7355BC")
     for i in range(16):
         a = i * math.pi / 8; cerchio(c, 540 + 315 * math.cos(a), 560 + 315 * math.sin(a), 13, SOLE if (int(t * (9 if ride else 3)) + i) % 2 else BIANCO)
+    qq = S.get("quadri") or []; k = max([i for i, q in enumerate(qq) if t >= q["da"] - .08], default=-1)
+    if k >= 0:                                               # lo schermo dello studio mostra quello di cui parlano
+        c.save(); c.new_path(); c.arc(540, 560, 296, 0, 7); c.clip(); c.new_path(); c.translate(540, 575); c.scale(.5, .5); c.translate(-540, -690); regia.SFONDI[qq[k]["luogo"]](c, t); c.restore(); nuove = [(s, f) for s, f in qq[k]["figure"] if t >= s - .06]
+        if nuove: s, f = nuove[-1]; F.disegna(c, f, 540, 440 + 9 * math.sin(t * 3), 270 * molla((t - s + .06) / .3), .06 * math.sin(t * 2.6), tipo=k)
     persona(c, 262, 700, bocca if chi == "I" else 0, chi == "I", t); robottino(c, 806, 690, bocca if chi == "U" else 0, chi == "U", ride, t)
     rett(c, -100, 1045, W + 200, 200, "#7B4A2E"); rett(c, -100, 1045, W + 200, 22, "#9A6240")
     for x, s in ((452, -1), (628, 1)): col(c, INK); c.set_line_width(12); c.move_to(x, 1050); c.line_to(x + s * 24, 930); c.stroke(); cerchio(c, x + s * 28, 905, 34, INK); cerchio(c, x + s * 28, 905, 24, "#46557A")
