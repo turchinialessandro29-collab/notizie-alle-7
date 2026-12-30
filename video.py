@@ -467,22 +467,26 @@ def _studio(c, S, t, chi, bocca, ride, z, fx):
     if k >= 0:                                               # lo schermo dello studio mostra quello di cui parlano
         c.save(); c.new_path(); c.arc(540, 560, 296, 0, 7); c.clip(); c.new_path(); c.translate(540, 575); c.scale(.5, .5); c.translate(-540, -690); regia.SFONDI[qq[k]["luogo"]](c, t); c.restore(); nuove = [(s, f) for s, f in qq[k]["figure"] if t >= s - .06]
         if nuove: s, f = nuove[-1]; F.disegna(c, f, 540, 440 + 9 * math.sin(t * 3), 270 * molla((t - s + .06) / .3), .06 * math.sin(t * 2.6), tipo=k)
-    persona(c, 262, 700, bocca if chi == "I" else 0, chi == "I", t); robottino(c, 806, 690, bocca if chi == "U" else 0, chi == "U", ride, t)
+    risata = .35 + .5 * abs(math.sin(t * 15)); lui = stili.oggi["persona"]                       # alla fine ridono tutti e due
+    persona(c, 262, 700, risata if ride else bocca if chi == "I" else 0, ride or chi == "I", t)
+    try: stili.oggi["persona"] = S["spalla"]; persona(c, 812, 700, risata if ride else bocca if chi == "U" else 0, ride or chi == "U", t + 1.3)
+    finally: stili.oggi["persona"] = lui
     rett(c, -100, 1045, W + 200, 200, "#7B4A2E"); rett(c, -100, 1045, W + 200, 22, "#9A6240")
     for x, s in ((452, -1), (628, 1)): col(c, INK); c.set_line_width(12); c.move_to(x, 1050); c.line_to(x + s * 24, 930); c.stroke(); cerchio(c, x + s * 28, 905, 34, INK); cerchio(c, x + s * 28, 905, 24, "#46557A")
 
 
 def scena_intervista(c, S, t):
-    ultimo, ride = studio(c, S, t); adesivo(c, S["canale"], 60, 190, 44, SOLE, INK, 0)
-    if ultimo: adesivo(c, stili.oggi.get("ia", stili.CAST[0])[0].upper() + ", IA" if ultimo == "U" else "INTERVISTATRICE" if stili.oggi.get("persona", {}).get("donna") else "INTERVISTATORE", 540, 1180, 54, "#5FE0CE" if ultimo == "U" else BIANCO, INK, -.02, 1, True)
+    ultimo, ride = studio(c, S, t); avanzamento(c, S, t); adesivo(c, S["canale"], 60, 190, 44, SOLE, INK, 0)
+    q = molla((t - .1) / .35); c.save(); c.translate(968, 206); c.scale(max(.01, q), max(.01, q)); cerchio(c, 6, 7, 62, INK, .35); cerchio(c, 0, 0, 62, CORALLO); posa(c, str(S["numero"]), "t", 82, BIANCO, 0, -62, centro=True); c.restore()
     if ride:
         s = max(x for x in S["stacchi"] if x - .05 <= t)
         for i, (x, y) in enumerate(((150, 470), (930, 400), (540, 330))): posa_emoji(c, "😂", x, y - 60 * (t - s), 170 * molla((t - s - i * .07) / .2), .2 * math.sin(t * 9 + i))
+        adesivo(c, S["risata"], 540, 1180, 92, SOLE, INK, .03 * math.sin(t * 12), molla((t - s) / .2), True)
     karaoke(c, S, t, 1410, 124)
 
 
 def scena_titolo(c, S, t):
-    studio(c, S, t); adesivo(c, "INTERVISTA A UN'IA", 540, 1180, 96, SOLE, INK, -.03, molla((t + .15) / .3), True); karaoke(c, S, t, 1420, 130)
+    studio(c, S, t); adesivo(c, "PROVA A NON RIDERE", 540, 1180, 96, SOLE, INK, -.03, molla((t + .15) / .3), True); karaoke(c, S, t, 1420, 130)
 
 
 def robot(a):

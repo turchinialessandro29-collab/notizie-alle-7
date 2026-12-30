@@ -1,0 +1,171 @@
+# Una battuta per riga. Le parti separate da / si alternano: prima voce, seconda voce, prima voce...
+# Con * davanti: quelle forti, aprono e chiudono il video. Con [mese-giorno] davanti: solo in quella festa.
+*Dottore, ho perso la memoria! / Da quando? / Da quando cosa?
+*Cameriere, c'è una mosca nella minestra! / Non gridi, che poi la vogliono tutti.
+*Mia moglie mi ha detto: o me, o il calcio! / E tu? / Mi mancherà. Cucinava bene.
+*Dottore, mi sento invisibile. / Avanti il prossimo!
+*Amore, dimmi qualcosa che mi faccia battere il cuore. / Arriva mia madre. Resta un mese.
+*Pronto, vigili del fuoco? Va a fuoco casa mia! / Come ci arriviamo? / Ma non avete più quel camion rosso?
+*Papà, com'è nato l'amore con mamma? / Le ho chiesto indicazioni. Mi sta ancora dicendo dove andare.
+*Dottore, russo così forte che mi sveglio da solo. / E ha provato a dormire in un'altra stanza?
+*Ho comprato un cane da guardia. / E funziona? / Sì, sta tutto il giorno a guardarmi.
+*Signore, lei ha bevuto? / No, agente. / Allora perché parla con il parchimetro? / Perché è l'unico che non mi giudica.
+*Nonno, ho trovato la tua dentiera nel bicchiere! / Meno male, pensavo di averla persa. / Nel mio bicchiere, nonno.
+*Tesoro, ho una notizia buona e una cattiva. / Dimmi la buona. / L'airbag della tua macchina funziona benissimo.
+*Quanti anni ha, signora? / Mi avvicino ai quaranta. / Da quale direzione?
+*Maestra, si può punire uno per una cosa che non ha fatto? / Certo che no! / Bene. Non ho fatto i compiti.
+*Mi scusi, questo autobus porta alla stazione? / No, porta sfortuna. Sono qui da tre ore.
+*Dottore, mio marito crede di essere un frigorifero! / Non è grave. / Lo dice lei! Dorme a bocca aperta e la luce non mi fa dormire.
+*Ho fatto una dieta di due settimane. / E cosa hai perso? / Due settimane.
+*Cara, stanotte hai parlato nel sonno. / E cosa ho detto? / Non lo so. È l'unico momento in cui non ti interrompo io.
+*Ieri ho visto un film che mi ha fatto piangere. / Drammatico? / No, il biglietto costava dodici euro.
+*Pierino, dimmi due pronomi! / Chi, io? / Bravissimo.
+*Che lavoro fa suo marito? / Da quando è in pensione, il mio capo.
+*Papà, mi presti cento euro? / Novanta? E che ci fai con ottanta? Tieni settanta, e dividili con tuo fratello.
+*Dottore, ho dei vuoti di memoria. / Allora mi paghi in anticipo.
+*Cameriere, questo pollo ha una zampa più corta dell'altra! / Signore, lo deve mangiare o ci deve ballare?
+*Come va la dieta? / Benissimo. Ho già eliminato tutti i dolci. / Bravo! / Erano sei.
+*Mia nonna a ottant'anni ha iniziato a camminare cinque chilometri al giorno. / E adesso? / Adesso ne ha novanta e non sappiamo dove sia.
+*Scusi, per il cimitero? / Attraversi senza guardare.
+*Il mio psicologo dice che non accetto le critiche. / E tu? / Ho cambiato psicologo. Era un incapace.
+*Mamma, quanto dentifricio c'è in un tubetto? / Non lo so. Perché? / Io sì. Dal bagno al divano.
+*Ho un problema: non so mai decidere. / Da quanto? / Tre anni. O quattro. Tu che dici?
+*Dottore, vedo doppio! / Si sieda pure sulla sedia. / Quale delle due?
+*Perché non rispondevi al telefono? / Era in silenzioso. / E perché? / Perché continuavi a chiamare.
+*Il mio gatto mi ha portato un topo. / Che gesto d'affetto! / Era quello del computer.
+*Nonna, perché hai tre paia di occhiali? / Uno per vicino, uno per lontano, e uno per cercare gli altri due.
+*Tuo figlio parla già? / Sì, ha detto la prima parola! / E quale? / Password.
+*Se vinci al Superenalotto cosa fai? / Te ne do metà. / E se hai una bicicletta in più? / No, quella no. / Perché? / Perché la bicicletta ce l'ho.
+*Amore, ho cucinato io stasera! / Che bello! Cosa? / Il fumo, soprattutto.
+*Dottore, mi dà qualcosa per la tosse? / Prenda questo lassativo. / E funziona? / Provi adesso a tossire.
+Ho mandato il curriculum a un'azienda di clessidre. / E? / Mi hanno detto di aspettare.
+Sai che mio zio fa il fornaio? / E come va? / Si guadagna il pane.
+Il mio orologio è a dieta. / Cioè? / Salta i secondi.
+Che fa un gallo in mezzo al mare? / Galleggia.
+Qual è il colmo per un elettricista? / Non essere al corrente.
+Qual è il colmo per un giardiniere? / Piantare la fidanzata.
+Qual è il colmo per un idraulico? / Avere un figlio che non capisce un tubo.
+Qual è il colmo per un pizzaiolo? / Avere una figlia che si chiama Margherita e fa la capricciosa.
+Cosa fanno due api sulla luna? / La luna di miele.
+Perché il libro di matematica è triste? / È pieno di problemi.
+Cosa dice un muro a un altro muro? / Ci vediamo all'angolo.
+Cosa fa un cane con la bussola? / Il giro dell'osso.
+Come si chiama il boomerang che non torna? / Bastone.
+Perché i pesci non usano il computer? / Hanno paura della rete.
+Cosa dice una candela all'altra? / Stasera esco, mi sento spenta.
+Qual è la città preferita dai ragni? / Mosca.
+Perché gli scheletri non litigano mai? / Non hanno fegato.
+Ho un amico che fa il pompiere. / E com'è? / Uno che si scalda subito.
+Hai sentito del ladro di calendari? / No! / Gli hanno dato dodici mesi.
+Mi sono iscritto in palestra. / E quanto hai perso? / Ottanta euro.
+Vado a correre tutte le mattine. / Davvero? / Sì, dietro l'autobus.
+Mio marito aiuta tantissimo in casa. / Che fortuna! / Alza i piedi quando passo l'aspirapolvere.
+Ho comprato un armadio a sei ante. / E come va? / Sbaglio porta e finisco nel salotto dei vicini.
+Mi hanno rubato il portafoglio! / Hai visto chi? / No, ma tra una settimana lo riporta. C'erano dentro solo le bollette.
+Ho sognato che lavoravo. / E poi? / Mi sono svegliato stanco e ho chiesto le ferie.
+Sei stato in vacanza? / Sì, dieci giorni sul divano. / E com'era? / Bellissimo. Ma il frigo era lontano.
+Il mio vicino bussava alla parete alle tre di notte! / E tu dormivi? / No, per fortuna stavo suonando la batteria.
+Quanto dista casa tua dal mare? / Cinque minuti. / A piedi? / Al telefono.
+Hai chiuso il gas? / Sì. / E la porta? / Sì. / E allora perché torniamo indietro? / Ho lasciato te in macchina e ho chiuso dentro le chiavi.
+Ho insegnato al cane a portarmi il giornale. / Che bravo! / Mica tanto. Io non sono abbonato.
+Mio figlio vuole fare l'astronauta. / E a scuola come va? / È già nello spazio.
+Come hai conosciuto tua moglie? / In fila alle poste. / Amore a prima vista? / No, abbiamo avuto quattro ore.
+Perché guardi la lavatrice? / Mio figlio ha detto che è meglio della TV. / E allora? / Il finale è scontato: manca un calzino.
+Che voto hai preso? / Uno. / Uno solo? / No, uno per ogni materia.
+Nonno, com'era internet ai tuoi tempi? / Si chiamava la signora Pina, e sapeva tutto prima.
+Mi presti la penna? / Quale? / Quella che ti ho rubato ieri. Non la trovo più.
+Vorrei un paio di scarpe comode. / Che numero porta? / Due. Una per piede.
+Buongiorno, avete libri su come smettere di rimandare? / Sì. / Allora torno domani.
+Il volo è in ritardo di tre ore. / E il pilota cosa dice? / Che è partito anche lui con questa compagnia.
+Il navigatore mi ha detto di girare a destra. / E tu? / Ho girato. Il signore della casa è stato molto gentile.
+Hai fatto la spesa con la lista? / Certo. / E hai preso tutto? / Tutto, tranne la lista.
+La mia macchina fa un rumore strano. / Che rumore? / Clinc clinc clinc. / Sono i tuoi soldi che escono.
+Il medico mi ha detto di evitare le scale. / E come fai? / Passo dalla grondaia. È faticoso.
+Papà, cos'è un monologo? / È quando parla tua madre con me.
+Mamma, a scuola mi chiamano distratto! / Guarda che tu abiti nella casa di fronte.
+Quanti pasti al giorno fai? / Uno. / Bravo! / Dalle otto a mezzanotte.
+Hai visto le mie chiavi? / Dove le hai messe? / Se lo sapevo, non facevo questa conversazione.
+Che regalo ti ha fatto tuo marito? / Ha detto: qualcosa che va da zero a cento in tre secondi. / Un'auto? / Una bilancia.
+Come si chiama il tuo cane? / Si chiama Vieni Qui. / E risponde? / No, ormai è in confusione totale.
+Ho una memoria di ferro. / Davvero? / Sì. Si è arrugginita.
+Mio nonno ha predetto il giorno in cui sarebbe andato in prigione. / Un indovino? / No, glielo aveva detto il giudice.
+Cosa ti ha detto il dentista? / Che devo mettere un ponte. / E tu? / Ho preso anche il lunedì.
+Ho aperto un'agenzia per gente pigra. / E gli affari? / Benissimo. Non si presenta nessuno.
+Che bello questo quadro! È astratto? / No, signora. È lo specchio.
+Sono in ritardo, ma ho una scusa. / Quale? / Devo ancora inventarla, mi dia cinque minuti.
+Sai contare fino a dieci? / Certo! Uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci. / E poi? / Fante, cavallo e re.
+Se ho cinque mele e te ne chiedo due, quante me ne restano? / Cinque. / Come cinque? / Io mica te le do.
+Pierino, il tuo tema sul cane è uguale a quello di tuo fratello! / Per forza, maestra. Il cane è lo stesso.
+Pierino, chi ha scoperto l'America? / Non sono stato io! / Fuori! E domani vieni con tuo padre! / Guardi che non è stato nemmeno lui.
+Pierino, coniuga il verbo camminare. / Io cammino, tu cammini... / Più veloce! / Io corro, tu corri!
+Pierino, dove si trova l'Australia? / A pagina quarantadue.
+Signora, suo figlio copia! / E come fa a saperlo? / Ha scritto: non lo so. E lui: nemmeno io.
+Vorrei prenotare un tavolo per due. / Per che ora? / Per adesso. / Siamo al completo. / Allora perché ha chiesto?
+Cameriere, il conto! / Com'era la cena? / Ho mangiato meglio a casa mia. / Anche noi, signore.
+Cameriere, cosa mi consiglia? / Il ristorante di fronte.
+Cameriere, questa bistecca è durissima! / Forse sta tagliando il piatto. / No, il piatto l'ho già finito.
+Il pesce è fresco? / Freschissimo, signora. / Ma si muove! / È il brivido.
+Mi dia un chilo di patate. / Vuole anche un sacchetto? / No, le porto una alla volta.
+Mi fa uno sconto? / Certo: venti per cento. / E se ne prendo due? / Le do un abbraccio.
+Vorrei un caffè senza zucchero. / Lo zucchero è finito. Lo vuole senza latte?
+Un biglietto per il treno, per favore. / Andata e ritorno? / No, il treno se lo tenga.
+Stia tranquillo, è un'operazione semplice. / Quante ne ha fatte, dottore? / Con questa? Una.
+Dottore, quando bevo il caffè mi fa male l'occhio destro. / Ha provato a togliere il cucchiaino?
+Dottore, sono sempre di fretta! / Da quanto tempo? / Non ho tempo per dirglielo.
+Dottore, nessuno mi ascolta. / Come, scusi?
+Dottore, non riesco a prendere sonno. / Conti le pecore. / L'ho fatto. Alle quattro le ho tosate, alle cinque ho venduto la lana.
+Come sta andando il corso di inglese? / Benissimo, very pizza.
+Il mio capo mi ha detto: buona giornata! / Che gentile. / Così sono tornato a casa.
+Il capo vuole vedermi. / Perché? / Dice che dormo troppo in ufficio. Mi ha svegliato apposta.
+Cosa sa fare? / Niente. / Mi spiace, il posto da direttore è già occupato.
+Dove si vede tra cinque anni? / Allo specchio, come adesso.
+Ho messo il telefono in modalità aereo. / E allora? / L'ho lanciato. Pessimo atterraggio.
+Ho comprato una sveglia che fa il verso del gallo. / Funziona? / Sì. Stamattina ha svegliato una gallina.
+Il mio frigorifero è come il mio conto in banca. / Cioè? / Lo apro, guardo, e richiudo sperando che cambi.
+Hai provato a spegnerlo e riaccenderlo? / Sì. / E allora? / Mio marito russa ancora.
+Mio marito cerca il telefono con la torcia. / E allora? / La torcia è il telefono.
+Mia suocera viene a stare da noi una settimana. / E tu? / Io vado a stare da lei.
+Mamma mi ha detto: sono solo cinque minuti di strada. / E poi? / Abbiamo festeggiato il compleanno in macchina.
+Mamma, posso uscire? / Hai chiesto a papà? / Sì, ha detto di chiedere a te. / E io ti dico di chiedere a papà. / Tranquilli, intanto sono tornato.
+Papà, i fantasmi esistono? / No, dormi. / Me l'ha detto la colf! / Prepara la valigia. Noi non abbiamo la colf.
+Amore, senti questo profumo? / Buonissimo! Cos'è? / Il ristorante di sotto. Vestiti.
+Ti ricordi il nostro primo appuntamento? / Certo. / E com'ero vestita? / Eri vestita.
+Ti amerei anche se fossi povera. / Davvero? / Sì. Ma da lontano.
+Mi ami per i miei soldi? / No! Quali soldi?
+Tuo marito sa cucinare? / Certo. Ieri ha bruciato l'insalata.
+Tuo marito russa? / Non lo so. Quando parte lui, tremano i vetri e io vado a chiudere le finestre.
+Nonna, sono sazio! / Allora ti faccio solo due lasagne.
+Nonna, sono a dieta! / Bravo. Prima mangia, poi me la racconti.
+Nonna, ho preso la patente! / Bravo. Hai mangiato?
+Ho detto alla nonna che ho poca fame. / E lei? / Ha chiamato l'ambulanza.
+Mio nonno ha comprato uno smartphone. / E lo usa? / Sì. Ci ferma il tavolo che balla.
+Mio zio parla con le piante. / E loro? / Due si sono trasferite.
+Il mio pesce rosso è un genio. / Perché? / Gli ho chiesto quanto fa zero più zero. / E lui? / Non ha detto niente.
+Il mio gatto capisce tutto. / E ti ubbidisce? / Ho detto che capisce. Non che gli interessa.
+Il mio cane ha mangiato il vocabolario. / E tu? / Gli ho tolto le parole di bocca.
+Ho portato il cane dal veterinario: è strabico. / E cosa ha detto? / Che lo deve mettere giù. / Così grave? / No, pesava troppo.
+Due pomodori attraversano la strada. / E poi? / Uno dice: attento alla macchinaaa... / E l'altro? / Ketchup, tutto bene?
+Una tartaruga viene derubata da due lumache. / E cosa dice alla polizia? / Non so, è successo tutto così in fretta.
+Un cavallo entra in un bar. / E il barista? / Gli chiede: perché quel muso lungo?
+Un signore entra in un caffè. / E poi? / Splash.
+Un uovo dice a un altro: ma tu sei peloso! / E l'altro? / Per forza, sono un kiwi.
+Due mucche nel prato. Una dice: muuu! / E l'altra? / Mi hai tolto le parole di bocca.
+Un millepiedi arriva in ritardo alla festa. / Perché? / C'era scritto: pulirsi i piedi.
+Un serpente chiede: mamma, siamo velenosi? / E lei? / Perché? / Perché mi sono morso la lingua.
+Perché la gallina attraversa la strada? / Per dimostrare al piccione che si può fare.
+Che differenza c'è tra un divano e mio cognato? / Quale? / Il divano ogni tanto si sposta.
+Che ore sono? / Le tre. / Strano, è tutto il giorno che chiedo e ognuno mi dice un'ora diversa.
+[12-31]*Quest'anno a mezzanotte metto le mutande rosse! / Porta fortuna? / Non lo so. L'anno scorso ho colorato tutta la lavatrice.
+[12-31]*Buoni propositi per l'anno nuovo? / Perdere cinque chili. / E l'anno scorso? / Perderne cinque. Me ne mancano solo dieci.
+[12-31]Che fai stasera a Capodanno? / Aspetto la mezzanotte. / In piazza? / No, sul divano. Mi sveglia la vicina coi botti.
+[12-31]Quante lenticchie mangi per diventare ricco? / Un piatto ogni anno. / E funziona? / Per chi le vende, sì.
+[12-31]*Ci vediamo l'anno prossimo! / Ma è domani. / Lo dice ogni anno mio zio. E ride solo lui.
+[01-01]*Hai già iniziato la dieta dell'anno nuovo? / Sì, stamattina. / E come va? / Bene. È finita alle dieci.
+[01-01]A che ora ti sei svegliato oggi? / Alle due. / Di pomeriggio? / Del due gennaio, spero.
+[01-06]*La Befana mi ha portato il carbone! / E tu? / L'ho ringraziata. Con quello che costa il riscaldamento...
+[02-14]*Cosa ti ha regalato per San Valentino? / Una rosa. / Che romantico! / Una rosa di scuse: se l'era dimenticato.
+[04-01]*Attento, hai un ragno sulla spalla! / Aaah! / Pesce d'aprile! Era sull'altra.
+[08-15]*Dove vai a Ferragosto? / In autostrada. / E poi? / Basta. Quella è la vacanza.
+[10-31]*Dolcetto o scherzetto? / Scherzetto. / Mamma viene a cena.
+[12-25]*Cosa hai chiesto a Babbo Natale? / Di ricordarsi l'anno scorso. / Perché? / Mi ha portato i calzini. Tutti e due sinistri.
+[12-26]*Cosa c'è oggi a pranzo? / Gli avanzi di Natale. / E domani? / Gli avanzi degli avanzi. A Pasqua li presentiamo come novità.

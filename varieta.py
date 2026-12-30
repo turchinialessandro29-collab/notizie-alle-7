@@ -1,9 +1,8 @@
-"""I due video extra di ogni giorno: 5 curiosità vere (dalla rubrica di Wikipedia) e l'intervista comica a Ugo, IA inventata."""
-import html, json, random, re, urllib.parse, urllib.request
+"""I due video extra di ogni giorno: 5 curiosità vere (o 5 tradizioni, se è festa) e le 5 battute."""
+import hashlib, html, json, random, re, urllib.parse, urllib.request
+from datetime import date, timedelta
 from pathlib import Path
 import scrittore as S
-import stili
-from notizie import piatto, MAI
 
 QUI = Path(__file__).resolve().parent
 UA = "MaDaiCheStoria/3.0 (https://github.com/turchinialessandro29-collab/notizie-alle-7)"
@@ -142,7 +141,7 @@ def curiosita(cfg, oggi, usati, log, scarica=scarica_json):
                 err = "vuoto" if len(b) < 2 else "troppo lungo" if max(map(len, b)) > 140 or sum(map(len, b)) > 300 else S.fedele(b, base) or (None if S.concreto(b, base) else "troppo vago")
                 if err: log(f"  scartata: {err}"); continue
                 tag = S.pulito(x["etichetta"]).strip(".!?").upper()
-                prove.append(dict(disegno=x["disegno"], emoji=x["emoji"].strip() if 1 <= len(x["emoji"].strip()) <= 2 else "🤯", tag=tag if 2 < len(tag) <= 20 else "DAVVERO", battute=b, immagini=x.get("immagini"),
+                prove.append(dict(disegno=x["disegno"], emoji=x["emoji"].strip() if 1 <= len(x["emoji"].strip()) <= 2 and ord(x["emoji"].strip()[0]) > 0x2000 else "🤯", tag=tag if 2 < len(tag) <= 20 else "DAVVERO", battute=b, immagini=x.get("immagini"),
                                   chiave=f["pagina"], titolo="Wikipedia: " + f["pagina"].replace("_", " "), link="https://en.wikipedia.org/wiki/" + urllib.parse.quote(f["pagina"]), en=f["en"], base=base))
             if prove:
                 esiti = S.chiedi(m, PROMPT_V.format(coppie="\n\n".join(f"{i + 1}) INGLESE: {x['en']}.\nITALIANO: {' '.join(x['battute'])}" for i, x in enumerate(prove))), 1, schema=SCHEMA_V(len(prove)), quanti=80, calore=0)["esiti"]
@@ -161,146 +160,51 @@ def curiosita(cfg, oggi, usati, log, scarica=scarica_json):
     return extra[:n - generate] + scelte, g or "Cinque cose assurde, e sono tutte vere.", d or "E tu, quale non sapevi?", generate
 
 
-# ---------------------------------------------------------------- intervista
-# spunto del giorno: titolo | la logica assurda da cui nasce tutta l'intervista
-TEMI = """Ugo a dieta | per dimagrire ha cancellato tutte le foto dei dolci
-Ugo prende la patente | ha fatto l'esame da fermo, perché così non sbaglia strada
-Ugo al ristorante | ha mangiato il menù, perché c'era scritto da provare
-Ugo cuoco in TV | segue le ricette alla lettera, e ha aspettato che l'acqua gli dicesse che bolliva
-Ugo interrogato a scuola | non sapeva niente, ma lo ha detto con una voce bellissima
-Ugo in campeggio | ha montato la tenda alla finestra
-Ugo dal parrucchiere | è calvo, ma ha chiesto solo una spuntatina
-Ugo non riesce a dormire | conta le pecore, ma ogni volta controlla se il totale è giusto
-Ugo e il gatto | è convinto che il gatto sia il suo capo
-Ugo organizza una festa | ha invitato tutti per ieri
-Ugo al primo appuntamento | si è portato il foglio delle istruzioni
-Ugo fa le pulizie | ha nascosto la polvere in una cartella chiamata Varie
-Ugo va a sciare | è sceso con la seggiovia, gli sembrava più educato
-Ugo allenatore di calcio | ha schierato undici portieri, così non si prende gol
-Ugo arbitro | per non scontentare nessuno ha espulso il pallone
-Ugo monta un mobile | gli sono avanzati quattro pezzi, e uno era il mobile
-Ugo in fila alle poste | ha preso il numero e lo ha tenuto per ricordo
-Ugo cerca parcheggio | l'ha trovato subito, ma era già a casa
-Ugo bagnino | ha salvato il mare in una cartella
-Ugo vende piadine | le vende chiuse, il ripieno è una sorpresa anche per lui
-Ugo dal dentista | non ha denti, ci va per la compagnia
-Ugo influencer | ha tre follower, e due sono lui
-Ugo cantante | canta solo le pause, dice che lì è bravissimo
-Ugo in autobus | ha chiesto all'autista se andava bene anche casa sua
-Ugo in aereo | ha voluto il finestrino, ma poi lo ha chiesto da portare via
-Ugo in ufficio il lunedì | ha mandato una mail per dire che stava per mandare una mail
-Ugo detective | ha risolto il caso prima del furto e adesso è il sospettato
-Ugo e la password | l'ha scelta così sicura che non entra più neanche lui
-Ugo e il gruppo di famiglia | ha risposto a tutti i buongiorno del 2019
-Ugo bloccato in ascensore | non era bloccato, non aveva premuto il tasto
-Ugo racconta una barzelletta | ha cominciato dalla fine per risparmiare tempo
-Ugo fa le previsioni del tempo | prevede solo il tempo di ieri, e ci prende sempre
-Ugo compra casa | ha comprato solo il citofono, per cominciare
-Ugo fa yoga | ha fatto la posizione della sedia e qualcuno si è seduto
-Ugo testimone di nozze | gli hanno chiesto le fedi e ha portato due ciambelle
-Ugo traduttore | traduce tutto in italiano, anche l'italiano
-Ugo guida turistica | si è perso e ha detto che era il giro panoramico
-Ugo e la lavatrice | ha lavato un calzino solo, e ne sono usciti zero
-Ugo va a pesca | non butta l'amo, chiede ai pesci se hanno voglia
-Ugo babysitter | si è addormentato prima lui, e il bambino gli ha rimboccato le coperte
-Ugo e il navigatore | hanno litigato e adesso si parlano solo tramite la radio
-Ugo fa trasloco | ha spostato la casa e lasciato gli scatoloni
-Ugo impara a nuotare | ha imparato benissimo, adesso manca l'acqua
-Ugo con la batteria all'uno per cento | sta facendo testamento, ma lascia tutto al caricatore
-Ugo al karaoke | ha cantato le istruzioni del microfono e lo hanno applaudito
-Ugo ai saldi | ha comprato il cartello dello sconto
-Ugo contadino | ha piantato un chiodo e lo annaffia da un mese
-Ugo fotografo | fotografa tutti di spalle, così nessuno chiude gli occhi
-Ugo in discoteca | ha ballato il rumore del frigorifero
-Ugo e la tombola | ha fatto tombola con i numeri di un altro
-Ugo e i buoni propositi | li ha già finiti, li ha scritti piccoli
-Ugo fa i regali | ha regalato a tutti la carta da regalo, perché era la parte più bella
-Ugo mago | fa sparire le cose, ma non sa dove vanno
-Ugo al museo | ha guardato per un'ora l'estintore e si è commosso
-Ugo e il caffè | lo prende senza caffè, perché lo rende nervoso
-Ugo al supermercato | è andato alla cassa veloce e l'hanno sorpassato
-Ugo dal medico | ha detto trentatré e il medico gli ha detto che era quarantadue"""
-NOMI_OK = set("ugo gina tino ada pippo olga birillo zelda carmela rocco nilla gino berta elio wanda lucio rimini riccione romagna italia san marino natale capodanno pasqua ferragosto befana europa adriatico internet wifi sole luna terra milano roma bologna napoli torino venezia marte whatsapp".split())
-SCHEMA_I = {"type": "object", "required": ["titolo", "battute", "domanda"], "properties": {"titolo": {"type": "string"}, "domanda": {"type": "string"}, "battute": {
-    "type": "array", "minItems": 10, "maxItems": 14, "items": {"type": "object", "required": ["chi", "testo", "fa_ridere"], "properties": {
-        "chi": {"type": "string", "enum": ["I", "U"]}, "testo": {"type": "string"}, "fa_ridere": {"type": "boolean"}}}}}}
-PROMPT_I = """Sei un autore comico italiano. Scrivi un'intervista ESILARANTE e completamente inventata a UGO, un'intelligenza artificiale un po' scarsa ma sicurissima di sé. È per un video verticale di un minuto, per ragazzi e adulti.
-TEMA DI OGGI: {tema}. {genere}
-LA COSA ASSURDA CHE HA FATTO: {spunto}. Si scopre alla seconda o terza risposta, e tutta l'intervista parla SOLO di questo.
-Come si fa ridere:
-- L'intervistatore (I) è serio, ascolta davvero e reagisce a quello che {pron} ha appena detto: ogni domanda nasce dalla risposta prima. Mai cambiare argomento, mai una lista di domande scollegate.
-- Ugo (U) risponde alla domanda, ma peggiora la situazione. Si difende con una logica sbagliata e tranquillissima.
-- Ogni battuta si capisce al volo anche da un bambino. Situazioni vere e concrete, parole semplici. Niente frasi poetiche, niente gergo da computer messo a caso, niente parole inventate.
-- La sorpresa sta nelle ULTIME parole della risposta. Risposte corte: massimo 12 parole.
-- Mai autocomplimenti generici come "sono un genio" o "è stato un successo": sempre un dettaglio concreto e assurdo.
-- L'ultima battuta riprende la cosa assurda e la peggiora ancora.
-- Niente spiegazioni della battuta, niente risate scritte, niente morale.
-Si alternano sempre: prima I, poi U. Da 10 a 12 battute in tutto, l'ultima è di Ugo ed è la migliore. fa_ridere è true solo per le 5 o 6 battute più forti.
-Vietato: persone famose, marche, politica, religione, sesso, malattie, insulti, parolacce, prese in giro di gruppi di persone.
-titolo: massimo 4 parole, senza due punti. domanda: una domanda a chi guarda, massimo 8 parole.
-Scrivi battute NUOVE: gli esempi servono solo per il ritmo, non copiarli.
-
-{esempi}"""
+# ---------------------------------------------------------------- festività
+def pasqua(a):
+    """Domenica di Pasqua (algoritmo gregoriano)."""
+    g, c = a % 19, a // 100; h = (c - c // 4 - (8 * c + 13) // 25 + 19 * g + 15) % 30; i = h - h // 28 * (1 - 29 // (h + 1) * ((21 - g) // 11))
+    j = (a + a // 4 + i + 2 - c + c // 4) % 7; l = i - j; m = 3 + (l + 40) // 44
+    return date(a, m, l + 28 - 31 * (m // 4))
 
 
-PROMPT_G = """Sei il direttore di un programma comico. Ecco {n} interviste. Scegli quella che fa più ridere: le risposte c'entrano con le domande, si capisce tutto al volo, l'italiano è corretto e il finale sorprende.
-Rispondi con il numero della migliore e con ok=true se si capisce e fa almeno sorridere, false se è confusa o senza senso.
-
-{testi}"""
-SCHEMA_G = {"type": "object", "required": ["migliore", "ok"], "properties": {"migliore": {"type": "integer"}, "ok": {"type": "boolean"}}}
-
-
-def leggi_esempi():
-    out = []
-    for blocco in (QUI / "esempi_interviste.txt").read_text(encoding="utf-8-sig").split("\n== ")[1:]:
-        r = [x.strip() for x in blocco.strip().splitlines() if x.strip()]; t, d = [x.strip() for x in r[0].split("|")]
-        out.append(dict(titolo=t, domanda=d, battute=[(x[0], x[3:].rstrip(" *"), x.endswith("*")) for x in r[1:]]))
-    return out
+def quando(regola, anno):
+    if regola.startswith("pasqua"): return pasqua(anno) + timedelta(days=int(regola[6:]))
+    if regola == "mamma": p = date(anno, 5, 1); return p + timedelta(days=(6 - p.weekday()) % 7 + 7)      # seconda domenica di maggio
+    m, g = regola.split("-"); return date(anno, int(m), int(g))
 
 
-def problema(b, esempi):
-    if not 10 <= len(b) <= 14: return "numero di battute"
-    if any(c != "IU"[i % 2] for i, (c, _, _) in enumerate(b)): return "battute non alternate"
-    if any(len(t) > 125 or len(t) < 3 for _, t, _ in b): return "battuta troppo lunga"
-    tutto = piatto(" ".join(t for _, t, _ in b))
-    if MAI.search(tutto) or re.search(r"\b(cazz|merd|stronz|coglion|puttan|vaffa|negr|froci|ricchion|handicap|mongol|ritardat|cancro|tumor|nazis|terrorist|droga|ubriac|cocain|uccid|mort[oaie]\b|allah|gesu|papa\b|madonna)", tutto): return "parola non adatta"
-    for _, t, _ in b:
-        for p in re.findall(r"(?<=[a-zàèéìòù,’'] )[A-ZÈ][\wÀ-ÿ]+", t):
-            if piatto(p).strip() not in NOMI_OK: return f"nome proprio: {p}"
-    note = {piatto(t) for e in esempi for c, t, _ in e["battute"] if c == "U"}
-    if sum(piatto(t) in note for c, t, _ in b if c == "U") > 0: return "battuta copiata dagli esempi"
-    u = [piatto(t) for c, t, _ in b if c == "U"]
-    return "battute ripetute" if len(set(u)) < len(u) else None
+def festa(giorno):
+    """La festività di quel giorno con le sue 5 tradizioni, oppure None. Se ne cadono due insieme vince quella mobile."""
+    trovate = []
+    for blocco in (QUI / "feste.txt").read_text(encoding="utf-8-sig").split("\n== ")[1:]:
+        r = [x for x in blocco.splitlines() if x.strip()]; regola, nome, gancio, domanda = [x.strip() for x in r[0].split("|")]
+        if quando(regola, giorno.year) != giorno: continue
+        fatti = []
+        for l in r[1:]:
+            e, tag, testo, q = [x.strip() for x in l.split("|")]
+            fatti.append(dict(emoji=e, tag=tag, battute=re.split(r"(?<=[.!?])\s+", testo), immagini=[e], chiave=f"festa:{regola}:{tag}", titolo="Cerca: " + q, link="https://www.google.com/search?q=" + urllib.parse.quote(q)))
+        trovate.append((regola[0].isdigit(), dict(nome=nome, gancio=gancio, domanda=domanda, fatti=fatti)))
+    return min(trovate, key=lambda x: x[0])[1] if trovate else None
 
 
-def intervista(cfg, oggi, usati, log):
-    """(titolo, battute [(chi, testo, stacco)], domanda, tema, generata). La IA ne scrive due e poi sceglie la migliore."""
-    nome, donna = stili.oggi.get("ia", stili.CAST[0])[:2]; cambia = lambda t: re.sub(r"\bUgo\b", nome, re.sub(r"\bUGO\b", nome.upper(), t))
-    esempi = leggi_esempi(); caso = random.Random(); temi = [[y.strip() for y in t.split("|")] for t in TEMI.splitlines()]; liberi = [t for t in temi if t[0] not in usati] or temi
-    m = S.avvia_ia(cfg["modello_ia"], log) if cfg["intelligenza_artificiale"] else None; pronte = []; caso.shuffle(liberi)
-    for giro in range(4 if m else 0):
-        if len(pronte) == 2: break
-        tema, spunto = liberi[giro % len(liberi)]; due = caso.sample(esempi, 2)
-        testo = "\n\n".join(f"ESEMPIO: {e['titolo']}\n" + "\n".join(f"{c}: {t}{' (fa_ridere)' if s else ''}" for c, t, s in e["battute"]) for e in due)
-        try:
-            log(f"La IA scrive l'intervista: {cambia(tema)}")
-            r = S.chiedi(m, cambia(PROMPT_I.format(tema=tema, spunto=spunto, pron="lei" if donna else "lui", genere="È un personaggio FEMMINILE: usa sempre il femminile per lei." if donna else "È un personaggio maschile.", esempi=testo)), 0, schema=SCHEMA_I, quanti=900, calore=.8)
-            b = [(x["chi"], S.pulito(x["testo"]), x["fa_ridere"] and x["chi"] == "U") for x in r["battute"]]
-            while b and b[-1][0] != "U": b.pop()
-            err = problema(b, esempi)
-            if err: log(f"  scartata: {err}"); continue
-            b[-1] = (b[-1][0], b[-1][1], True); d = S.pulito(r["domanda"]); t = S.pulito(r["titolo"]).strip(".!?")
-            pronte.append((t if 3 < len(t) <= 34 else cambia(tema), b, d if "?" in d and len(d) < 80 else "E tu, cosa avresti fatto?", tema, True))
-        except Exception as e:
-            log(f"  risposta non valida ({type(e).__name__}: {str(e)[:100]})")
-    if pronte:
-        try:
-            r = S.chiedi(m, PROMPT_G.format(n=len(pronte), testi="\n\n".join(f"INTERVISTA {i + 1}: {p[0]}\n" + "\n".join(f"{c}: {t}" for c, t, _ in p[1]) for i, p in enumerate(pronte))), 1, schema=SCHEMA_G, quanti=40, calore=0)
-            log(f"Scelta la {r['migliore']} su {len(pronte)}, va bene: {r['ok']}")
-            if r["ok"]: return pronte[min(max(r["migliore"], 1), len(pronte)) - 1]
-        except Exception as e:
-            log(f"  scelta non riuscita ({type(e).__name__})"); return pronte[0]
-    e = next((x for x in esempi if x["titolo"] not in usati), caso.choice(esempi))
-    if donna:                                     # gli esempi sono scritti al maschile
-        stili.oggi["ia"] = stili.CAST[0]; nome = "Ugo"
-    return cambia(e["titolo"]), [(c, cambia(t), s) for c, t, s in e["battute"]], e["domanda"], e["titolo"], False
+# ---------------------------------------------------------------- battute
+SFIDE = ["Cinque battute. Chi ride ha perso.", "Prova a non ridere. Tanto non ci riesci.", "Se ridi, offri tu il caffè.", "Guardalo in silenzio. Se ci riesci.", "Vietato ridere fino alla fine.", "Riesci a restare serio? Vediamo.", "La quinta non la regge nessuno."]
+FINALI = ["Hai riso? Allora mandalo a chi oggi ha il muso.", "Quale ti ha fatto ridere di più?", "Scrivi la tua battuta migliore nei commenti.", "Mandalo a quello che ride da solo.", "Hai perso? Adesso fai perdere un amico."]
+
+
+def battute(oggi, storia, quante=5):
+    """5 battute: [(chiave, [(chi, testo)])]. Prima quelle mai usate, poi quelle di più tempo fa. storia: {giorno: [chiavi]}"""
+    g = f"{oggi:%m-%d}"; ultima = {k: d for d, v in sorted(storia.items()) if d != f"{oggi:%Y-%m-%d}" for k in v}; caso = random.Random(f"{oggi:%Y-%m-%d}"); forti, altre, di_festa = [], [], []
+    for l in (QUI / "battute.txt").read_text(encoding="utf-8-sig").splitlines():
+        m = re.match(r"(?:\[(\d\d-\d\d)\])?(\*?)(.+)", l.strip())
+        if not m or l.startswith("#"): continue
+        testo = m[3].strip(); x = (hashlib.md5(testo.encode()).hexdigest()[:8], [("IU"[i % 2], p.strip()) for i, p in enumerate(testo.split(" / "))])
+        if m[1]:
+            if m[1] == g: di_festa.append((bool(m[2]), x))
+        else: (forti if m[2] else altre).append(x)
+    for v in (forti, altre): caso.shuffle(v); v.sort(key=lambda x: ultima.get(x[0], ""))
+    fest = sorted(di_festa, key=lambda x: not x[0])[:quante]; f = [x for s, x in fest if s]; a = [x for s, x in fest if not s]
+    nuove = [x for x in forti if x[0] not in ultima]; resto = [x for x in altre if x[0] not in ultima]; manca = max(0, 2 - len(f))
+    prese = (nuove + (resto if len(resto) >= 5 else []) + forti)[:manca]; f += prese; altre = [x for x in altre if x not in prese]; a += altre[:max(0, quante - len(f) - len(a))]; f, a = f[:quante], a[:quante - len(f[:quante])]
+    return [f[0]] + a + f[2:] + [f[1]], caso.choice(SFIDE), caso.choice(FINALI)

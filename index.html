@@ -20,7 +20,7 @@ ol{margin:0;padding:0;list-style:none}li.n{padding:14px 0;border-top:3px solid v
 .n{padding:12px 0}audio{width:100%}summary,.pie>a{display:block;padding:12px 0;color:#0B5661}summary{cursor:pointer}.a{overflow-wrap:anywhere}.pie{margin-top:18px;border-top:3px solid var(--ink);padding-top:14px}.pie a{color:#0B5661}
 </style></head><body><main>
 <h1>Ma dai!</h1>
-<div class="zone" role="group" aria-label="Tipo di video"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Italia</button><button data-z="mondo" aria-pressed="false">Mondo</button><button data-z="curiosita" aria-pressed="false">5 curiosità</button><button data-z="intervista" aria-pressed="false">Intervista</button></div>
+<div class="zone" role="group" aria-label="Tipo di video"><button data-z="rimini" aria-pressed="true">Rimini</button><button data-z="italia" aria-pressed="false">Italia</button><button data-z="mondo" aria-pressed="false">Mondo</button><button data-z="curiosita" aria-pressed="false">5 curiosità</button><button data-z="intervista" aria-pressed="false">Battute</button></div>
 <p id="data" role="status">Carico il video…</p>
 <div id="corpo" hidden>
 <video id="v" controls playsinline preload="metadata"></video>
@@ -38,7 +38,7 @@ async function mostra(){
   document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===zona));
   $('corpo').hidden=!d;if(!d){$('v').removeAttribute('src');$('data').textContent='Questo video non è ancora disponibile.';return}
   $('data').textContent=(d.giorno===oggi()?'Oggi, ':'Ultimo video: ')+d.data+' (creato alle '+d.ora+')';
-  const url=zona+'.mp4?v='+d.versione,nome=zona+'-'+d.giorno+'.mp4';
+  const url=zona+'.mp4?v='+d.versione,nome=(zona==='intervista'?'battute':zona)+'-'+d.giorno+'.mp4';
   $('v').poster=zona+'.jpg?v='+d.versione;$('v').src=url;$('scarica').href=url;$('scarica').download=nome;
   const L=$('lista');L.textContent='';$('cc').open=false;
   for(const n of d.storie||[]){const li=el('li','n');li.append(el('p','t',n.testo));for(const a of n.articoli.slice(0,3)){const k=el('a','a',a.titolo);if(/^https?:/.test(a.link))k.href=a.link;k.target='_blank';k.rel='noopener';li.append(k)}L.append(li)}
@@ -54,6 +54,7 @@ $('condividi').onclick=async()=>{if(!file)return;copia().then(ok=>{if(ok)$('esit
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zona=b.dataset.z;try{localStorage.zona=zona}catch(e){}if(D)mostra()});
 async function carica(){try{const r=await fetch('dati.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const n=await r.json(),v=x=>x&&x.versione;
   const cambia=!D||['rimini','italia','mondo','curiosita','intervista'].some(k=>v(D[k])!==v(n[k]));D=n;
+  for(const k of ['curiosita','intervista'])if(n[k]&&n[k].nome)document.querySelector('[data-z='+k+']').textContent=n[k].nome;
   if(n.voci&&n.voci.length){$('vv').hidden=false;$('voci').textContent='';for(const v of n.voci){const p=el('div','n'),a=el('audio');a.controls=true;a.preload='none';a.src=v.file;p.append(el('p','t',v.nome+(v.attuale?' (in uso)':'')),a);$('voci').append(p)}$('voci').append(el('p','','Per cambiarla, chiedi a Claude di preparare il file config.json con il nome scelto.'))}if(n.repo){$('ora').hidden=false;$('ora').href='https://github.com/'+n.repo+'/actions/workflows/ogni-mattina.yml'}if(cambia)mostra()}
   catch(e){if(!D)$('data').textContent='Non riesco a caricare: controlla la connessione e riapri la pagina.'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carica()});carica();

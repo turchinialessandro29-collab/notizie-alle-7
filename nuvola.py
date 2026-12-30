@@ -191,44 +191,55 @@ def usati_prima(st, g):
 
 
 def crea_curiosita(cfg, storico, uscita, adesso=None, scarica=A.scarica_json):
-    adesso = adesso or datetime.now(timezone.utc); oggi = adesso.astimezone(); st = storico.setdefault("curiosita", {}); g = f"{oggi:%Y-%m-%d}"
-    log("=== Curiosità: cerco fatti strani e veri")
-    fatti, gancio, domanda, nuove = A.curiosita(cfg, oggi, usati_prima(st, g), log, scarica); log(f"GANCIO: {gancio} ({nuove} nuove, {len(fatti) - nuove} di riserva)")
+    adesso = adesso or datetime.now(timezone.utc); oggi = adesso.astimezone(); st = storico.setdefault("curiosita", {}); g = f"{oggi:%Y-%m-%d}"; festa = A.festa(oggi.date())
+    if festa:
+        log(f"=== Oggi è festa: {festa['nome']}, cinque tradizioni"); fatti, gancio, domanda, nuove = festa["fatti"], festa["gancio"], festa["domanda"], 5
+    else:
+        log("=== Curiosità: cerco fatti strani e veri"); fatti, gancio, domanda, nuove = A.curiosita(cfg, oggi, usati_prima(st, g), log, scarica)
+    log(f"GANCIO: {gancio} ({nuove} nuove, {len(fatti) - nuove} di riserva)")
     for x in fatti: log(f"  [{x['tag']}] " + " / ".join(x["battute"]))
     aspetto("curiosita", oggi)
     with tempfile.TemporaryDirectory() as tmp:
-        voce = Voce(cfg, tmp); scene = copione(fatti, gancio, domanda, cfg, "curiosita", cfg["canale_extra"], voce)
+        voce = Voce(cfg, tmp); scene = copione(fatti, gancio, domanda, cfg, "curiosita", "5 TRADIZIONI, MA DAI!" if festa else cfg["canale_extra"], voce)
         salva("curiosita", scene, cfg, uscita, tmp)
     st[g] = [x["chiave"] for x in fatti]; storico["curiosita"] = dict(sorted(st.items())[-120:])
-    post = "\n".join([f"{gancio} 🤯", ""] + [f"{len(fatti) - i}. {x['emoji']} {x['tag']}" for i, x in enumerate(fatti)] + ["", f"{domanda} 💬", "", "#curiosita #losapevi #strano #perte #imparacontiktok", "", "Fonte: Wikipedia. Testi e voce realizzati con l'IA."])
-    return dict(dati_base(oggi, adesso), post=post, nuove=nuove, storie=[dict(testo=" ".join(x["battute"]), articoli=[dict(fonte="", titolo=x["titolo"], link=x["link"])]) for x in fatti])
+    chiude = [f"{domanda} 💬", "", f"#{festa['nome'].lower().replace(' ', '').replace(chr(39), '')} #tradizioni #losapevi #curiosita #perte", "", "Testi e voce realizzati con l'IA."] if festa else [f"{domanda} 💬", "", "#curiosita #losapevi #strano #perte #imparacontiktok", "", "Fonte: Wikipedia. Testi e voce realizzati con l'IA."]
+    post = "\n".join([f"{gancio} 🤯", ""] + [f"{len(fatti) - i}. {x['emoji']} {x['tag']}" for i, x in enumerate(fatti)] + [""] + chiude)
+    return dict(dati_base(oggi, adesso), nome="5 tradizioni" if festa else "5 curiosità", post=post, nuove=nuove, storie=[dict(testo=" ".join(x["battute"]), articoli=[dict(fonte="", titolo=x["titolo"], link=x["link"])]) for x in fatti])
+
+
+RISATE = ["AHAHAH!", "MA DAI!", "NOOO!", "BASTA!", "MUOIO!"]
 
 
 def crea_intervista(cfg, storico, uscita, adesso=None):
-    adesso = adesso or datetime.now(timezone.utc); oggi = adesso.astimezone(); st = storico.setdefault("intervista", {}); g = f"{oggi:%Y-%m-%d}"
-    log("=== Intervista a un'IA"); aspetto("intervista", oggi); titolo, battute, domanda, tema, nuova = A.intervista(cfg, oggi, usati_prima(st, g), log)
-    log(f"TITOLO: {titolo} ({'nuova' if nuova else 'di riserva'})")
-    for c, t, s in battute: log(f"  {c}: {t}{' *' if s else ''}")
-    nome, _, forma, voce_ia, tono = stili.oggi["ia"]; donna = stili.oggi["persona"]["donna"]; log(f"In studio: {'intervistatrice' if donna else 'intervistatore'} e {nome} ({forma})")
+    """Il video delle battute (nell'app e nei file si chiama ancora 'intervista')."""
+    adesso = adesso or datetime.now(timezone.utc); oggi = adesso.astimezone(); st = storico.setdefault("battute", {}); g = f"{oggi:%Y-%m-%d}"; storico.pop("intervista", None)
+    log("=== Le battute di oggi"); aspetto("intervista", oggi); scelte, sfida, finale = A.battute(oggi, st); log(sfida)
+    for _, b in scelte: log("  " + " / ".join(t for _, t in b))
+    donna = stili.oggi["persona"]["donna"]; seme = stili.oggi["seme"]; lui = stili.oggi["persona"]
+    spalla = next(p for p in (stili.umano(seme * 3 + k, not donna) for k in range(1, 400)) if all(p[q] != lui[q] for q in ("collo", "giacca", "capelli", "pelle")) and (p["extra"] != lui["extra"] or not p["extra"]))
+    voci = {"I": cfg["voce_donna"] if donna else cfg["voce"], "U": ["it-IT-GiuseppeMultilingualNeural", "en-US-AndrewMultilingualNeural"][seme % 2] if donna else ["en-US-AvaMultilingualNeural", "it-IT-IsabellaNeural"][seme % 2]}
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "u").mkdir(); io, ugo = Voce({**cfg, "voce": cfg["voce"] and (cfg["voce_donna"] if donna else cfg["voce"])}, tmp), Voce({**cfg, "voce": cfg["voce"] and voce_ia, "tono": tono}, Path(tmp) / "u")
-        t, audio, parole, turni, stacchi = .35, [], [], [], []
-        for c, testo, stacco in battute:
-            a, p, d = (ugo if c == "U" else io)(testo)
-            if a is not None: audio.append((V.robot(a) if c == "U" else a, t))
-            parole += [(w, x + t, c) for w, x in p]; turni.append((t, t + d, c)); t += d + .14
-            if stacco: stacchi.append(t); t += .85
-        quadri = []; k = 0
-        for (a, b, _), (_, testo, _) in zip(turni, battute):
-            w = testo.split(); q = regia.monta([testo], [(p, t0) for p, t0, _ in parole[k:k + len(w)]], [a], None, "intervista", riserva="")[0]; k += len(w)
-            if q["figure"][0][1]: q["luogo"] = regia.luogo_di(testo, regia.luogo_di(" ".join(x[1] for x in battute), "raggi")); quadri.append(q)
-        ap, pp, dp = io(titolo + "."); scene = [dict(tipo="titolo", zona="intervista", canale="INTERVISTA A UN'IA", parole=[(p, x + .1) for p, x in pp], audio=[(ap, .1)] if ap is not None else [], durata=dp + .5, turni=[], stacchi=[])]
-        scene.append(dict(tipo="intervista", zona="intervista", canale="INTERVISTA A UN'IA", parole=parole, audio=audio, turni=turni, stacchi=stacchi, quadri=quadri, durata=t + .25))
-        a, p, d = io(domanda); scene.append(dict(tipo="chiusura", zona="intervista", canale="", parole=[(w, x + .2) for w, x in p], frasi=[], audio=[(a, .2)] if a is not None else [], durata=d + 1.3, profilo=cfg["profilo_social"], emojis=["🤖", "🎤", "😂"]))
+        parla = {}
+        for c in "IU": (Path(tmp) / c).mkdir(); parla[c] = Voce({**cfg, "voce": cfg["voce"] and voci[c]}, Path(tmp) / c)
+        base = dict(zona="intervista", canale="LE BATTUTE, MA DAI!", spalla=spalla); a, p, d = parla["I"](sfida)
+        scene = [dict(base, tipo="titolo", parole=[(w, x + .1) for w, x in p], audio=[(a, .1)] if a is not None else [], durata=d + .35, turni=[], stacchi=[])]
+        for i, (_, bb) in enumerate(scelte):
+            t, audio, parole, turni, quadri = .25, [], [], [], []; tutto = " ".join(x for _, x in bb)
+            for k, (c, testo) in enumerate(bb):
+                if k == len(bb) - 1: t += .18                       # un attimo di pausa prima della battuta
+                a, p, d = parla[c](testo); pp = [(w, x + t) for w, x in p]
+                if a is not None: audio.append((a, t))
+                q = regia.monta([testo], pp, [t], None, "intervista", riserva="", generale=tutto)[0]
+                q["figure"] = [x for x in q["figure"] if x[1] not in ("calendar", "gente-gruppo")]
+                if q["figure"] and q["figure"][0][1]: quadri.append(q)
+                parole += [(w, x, c) for w, x in pp]; turni.append((t, t + d, c)); t += d + .12
+            scene.append(dict(base, tipo="intervista", parole=parole, audio=audio, turni=turni, quadri=quadri, stacchi=[t], durata=t + 1.05, numero=i + 1, passo=i, tot=len(scelte), risata=RISATE[(seme + i) % len(RISATE)]))
+        a, p, d = parla["I"](finale); scene.append(dict(tipo="chiusura", zona="intervista", canale="", parole=[(w, x + .2) for w, x in p], frasi=[], audio=[(a, .2)] if a is not None else [], durata=d + 1.2, profilo=cfg["profilo_social"], emojis=["😂", "🤣", "😭", "👏"]))
         salva("intervista", scene, cfg, uscita, tmp, "0.9")
-    st[g] = [tema]; storico["intervista"] = dict(sorted(st.items())[-45:])
-    post = "\n".join([f"Intervista a {nome}, l'intelligenza artificiale più sicura di sé del mondo 🤖🎤", "", f"Oggi: {titolo}", "", f"{domanda} 💬", "", "#ia #comicita #intervista #ridere #perte", "", f"{nome} è un personaggio inventato. Testi e voci realizzati con l'IA."])
-    return dict(dati_base(oggi, adesso), post=post, nuove=int(nuova), storie=[dict(testo=" ".join(("Intervistatore: " if c == "I" else nome + ": ") + t for c, t, _ in battute), articoli=[])])
+    st[g] = [k for k, _ in scelte]; storico["battute"] = dict(sorted(st.items())[-400:])
+    post = "\n".join([f"{sfida} 😂", "", f"{finale} 💬", "", "#battute #barzellette #ridere #comicita #perte"])
+    return dict(dati_base(oggi, adesso), nome="Battute", post=post, nuove=len(scelte), storie=[dict(testo=" - ".join(t for _, t in b), articoli=[]) for _, b in scelte])
 
 
 def recupera(zona, uscita):

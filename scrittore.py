@@ -154,8 +154,9 @@ def ricontrolla(m, scelte, log):
         coppie = "\n\n".join(f"[{k}] FONTE: {scelte[i]['storia'].titolo}. {scelte[i]['storia'].materiale}\nTESTO: {' '.join(scelte[i]['battute'])}" for k, i in enumerate(fatte))
         for x in chiedi(m, PROMPT_V.format(coppie=coppie), 1, schema=SCHEMA_V(len(fatte)), quanti=750, calore=0)["testi"]:
             if not 0 <= x["n"] < len(fatte): continue
-            v = scelte[fatte[x["n"]]]; b = [pulito(q) for q in x["battute"] if pulito(q)]; fonte = materiale(v["storia"])
+            v = scelte[fatte[x["n"]]]; b = list(dict.fromkeys(pulito(q) for q in x["battute"] if pulito(q))); fonte = materiale(v["storia"])
             if " ".join(b) == " ".join(v["battute"]): continue
+            if any(len(q) > 25 and " ".join(b).count(q) > 1 for q in re.split(r"(?<=[.!?])\s+", " ".join(b))): log("  correzione non usata: si ripete"); continue
             if len(b) < 2 or max(map(len, b)) > 150 or sum(map(len, b)) > 320 or fedele(b, fonte) or not concreto(b, fonte): log(f"  correzione non usata: {' '.join(b)}"); continue
             log(f"  corretto: {' '.join(v['battute'])} -> {' '.join(b)}"); v["immagini"] = v.get("immagini") if len(b) == len(v["battute"]) else None; v["battute"] = b
     except Exception as e:

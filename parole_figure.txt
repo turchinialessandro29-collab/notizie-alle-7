@@ -55,7 +55,7 @@ performing-arts: attore attrice attori teatro teatrale spettacol* recit*
 singer: cantant* rapper canta cantare cantato popstar pezzali vasco
 microphone: concert* tour palasport karaoke canzon* brano brani album
 guitar: chitarr* musica musicist* band
-man-police-officer: polizi* carabinier* agente agenti vigil* finanza questura
+man-police-officer: polizi* carabinier* agente agenti vigile vigili finanza questura
 man-scientist: scienziat* ricercator* studios* ricercatori professor* astronom* mit
 woman-scientist: scienziata scienziate ricercatrice docente
 health-worker: medic* infermier* dottore dottoress* chirurg*
@@ -72,7 +72,7 @@ ninja: ladr* rapin* furto furti ruba rubato rubata complice
 person-running: corsa corre correre maraton* corridor*
 person-surfing: surf surfist*
 person-swimming: nuot* nuotator* piscina
-person-biking: ciclist* biciclett* bici pedal* giro
+person-biking: ciclist* biciclett* bici pedal*
 skier: sci sciare sciator* slalom
 person-lifting-weights: palestra pesi
 man-dancing: ballerin*
@@ -121,7 +121,7 @@ dna: dna genetic*
 brain: cervell* mente memoria
 heart-suit: cuore cuori
 drop-of-blood: sangue
-tooth: dent*
+tooth: dente denti dentist* dentier* dentifric*
 airplane: aereo aerei volo voli aeroport* turbolenz*
 high-speed-train: treno treni metromare ferrovi* stazione metro
 bus: autobus bus pullman
@@ -132,7 +132,7 @@ passenger-ship: nave navi crociera
 delivery-truck: camion furgon*
 motorway: strada strade autostrad* casello traffico coda
 bridge-at-night: ponte ponti
-construction: cantiere lavori costruzion* costru*
+construction: cantiere lavori costruzion* 
 brick: mattone mattoni muro murale barile chiodi
 houses: quartier* borgo paese case casa
 office-building: edifici* palazzo palazzi grattacieli* sede
@@ -147,7 +147,7 @@ scroll: storia storic* pergamena documento documenti trattato
 bookmark-tabs: lista elenco
 open-book: libro libri romanzo lettur* leggere
 trophy: vittori* vinc* vinto premio premi record campion* trofeo coppa supercoppa trionf*
-soccer-ball: calcio gol calciator* pallone partita campionato campetto juventus inter milan lazio napoli
+soccer-ball: calcio gol calciator* pallone partita campionato campetto juventus
 basketball: basket canestr* pallacanestro dole
 volleyball: volley pallavolo
 tennis: tennis sinner racchett*
@@ -167,7 +167,7 @@ pizza: pizza pizze pizzeria
 flatbread: piadin*
 croissant: brioche* cornett* colazione
 spaghetti: pasta spaghett* tagliatell* cappellett* lasagn*
-fork-and-knife-with-plate: ristorant* ristorator* cena cenon* pranz* mangi* piatto piatti menu
+fork-and-knife-with-plate: ristorant* ristorator* cena cenon* pranz* piatto piatti menu
 soft-ice-cream: gelat*
 birthday-cake: torta torte dolce dolci panettone pandoro
 chocolate-bar: cioccolat*
@@ -333,6 +333,43 @@ older-person: pensionat* centenari*
 girl: bambina
 boy: bambino
 @altre_cose
+kiwi-fruit: kiwi
+briefs: mutand*
+beans: lenticch* fagiol*
+alarm-clock: mezzanott* rintocch* ritardo orario
+person-running: corron* rincorr*
+person-raising-hand: schiaff*
+nesting-dolls: pupazz* fantocc* bambola bambole
+wine-glass: brindisi
+hammer: spacca
+hedgehog: agrifoglio
+person-mage: streg* sacerdot*
+broom: scopa scope
+magic-wand: magico
+pot-of-food: frittell* padell* minestr*
+bouquet: mimosa garofan* mughett* gelsomin* viole* petal* bocciol* fiorai*
+jack-o-lantern: zucca zucche rapa rape
+red-paper-lantern: lantern*
+candle: lumin* candel*
+kite: aquilon*
+spider-web: ragnatel*
+skateboard: rotelle
+person-in-steamy-room: sauna
+postbox: poste posta
+pensive-face: triste
+toilet: gabinetto
+couch-and-lamp: divano armadio
+bed: russa russo russare
+ledger: tema compiti
+teacher: maestra pierino
+nerd-face: genio
+man-cook: camerier*
+name-badge: soprannome
+tear-off-calendar: calendario calendari
+ring: divorzio nozze
+goat: becchi
+ox: corna bue
+older-person: suocera
 purse: portafogl* borsa borse
 watermelon: anguri* cocomer*
 pineapple: ananas
@@ -453,12 +490,13 @@ ear: orecchi*
 nose: naso nasi raffreddore
 tongue: gusto sapori sapore
 foot: piede piedi
-flexed-biceps: muscol* forza
+flexed-biceps: muscol*
 lungs: polmon* respir*
 thought-balloon: sogno sogni sogna*
 collision: esplo* scontro
 thermometer: temperatur* caldo gradi febbre
 @deboli
+fork-and-knife-with-plate: mangi*
 paw-prints: animale animali zoo
 calendar: giorno giorni anno anni mese mesi data
 globe-showing-europe-africa: mondo terra mondiale
